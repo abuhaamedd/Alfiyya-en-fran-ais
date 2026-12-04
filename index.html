@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfiyya Quest — De Kalamuna à Sah wa Hayyahal | Cours Jeu Interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{night:'#070B1A',gold:'#D4AF37'},fontFamily:{arabic:['Amiri','serif'],ruqaa:['"Aref Ruqaa"','serif'],sans:['Outfit','sans-serif']}}}}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+*{scroll-behavior:smooth}
+body{background:#070B1A;background-image:radial-gradient(1000px 500px at 10% 0%,rgba(212,175,55,.12),transparent),radial-gradient(800px 500px at 90% 20%,rgba(16,185,129,.1),transparent),radial-gradient(900px 600px at 50% 100%,rgba(124,58,237,.08),transparent);background-attachment:fixed}
+.pattern-bg{background-image:url("data:image/svg+xml,%3Csvg width='70' height='70' viewBox='0 0 70 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.09' stroke-width='1.2'%3E%3Cpath d='M35 6 L40 30 L64 35 L40 40 L35 64 L30 40 L6 35 L30 30 Z'/%3E%3Ccircle cx='35' cy='35' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+.gold-text{background:linear-gradient(110deg,#FDE68A 0%,#F59E0B 25%,#FFD700 50%,#F59E0B 75%,#FDE68A 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.glass{background:rgba(255,255,255,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12)}
+.btn-gold{background:linear-gradient(135deg,#FDE68A,#F59E0B 50%,#D4AF37);color:#000;box-shadow:0 10px 40px rgba(245,158,11,.35);transition:.3s}
+.btn-gold:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 15px 50px rgba(245,158,11,.5)}
+.float-anim{animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(4deg)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite}
+@keyframes marquee{to{transform:translateX(-50%)}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0f22}
+::-webkit-scrollbar-thumb{background:linear-gradient(#D4AF37,#b8860b);border-radius:10px}
+.word-pill{transition:.2s}
+.word-pill.dragging{opacity:.4;transform:scale(.95)}
+.drop-zone{transition:.25s}
+.dojo-word.hidden-word{background:#000!important;color:#F59E0B;border-style:dashed!important}
+#preloader{transition:opacity .6s,visibility .6s}
+.spin-slow{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reveal{opacity:1}
+.glow-amber{box-shadow:0 0 30px rgba(251,191,36,.25)}
+table{border-collapse:collapse}
+.floating-letter{position:absolute;font-family:Amiri,serif;color:rgba(212,175,55,.12);user-select:none;pointer-events:none;animation:floaty 8s ease-in-out infinite}
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:100;max-width:320px}
+@media(max-width:640px){#toast-container{left:16px;right:16px;max-width:none}}
+</style>
+</head>
+<body class="text-white font-sans overflow-x-hidden pattern-bg">
+
+<div id="preloader" class="fixed inset-0 z-[200] bg-[#070B1A] flex flex-col items-center justify-center">
+<div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-4xl font-arabic text-black spin-slow mb-6">ا</div>
+<div class="font-ruqaa text-3xl gold-text mb-2">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+<div class="font-black text-xl">ALFIYYA <span class="gold-text">QUEST</span></div>
+<div class="text-white/50 text-sm mt-2 animate-pulse">Chargement de l'aventure grammaticale...</div>
+<div class="w-56 h-2 bg-white/10 rounded-full mt-6 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 rounded-full animate-pulse" style="width:70%"></div></div>
+</div>
+
+<div id="toast-container"></div>
+
+<div id="onboarding" class="fixed inset-0 z-[150] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+<div class="max-w-lg w-full rounded-3xl p-8 glass glow-amber text-center animate-[pop_.4s_ease]">
+<div class="text-6xl mb-4">🕌</div>
+<h2 class="text-2xl font-black mb-2">Bienvenue, futur <span class="gold-text">Nahwî</span> !</h2>
+<p class="text-white/70 text-sm leading-relaxed mb-4">Tu vas apprendre en <b>jouant</b> les 7 premiers vers de l'<b>Alfiyyat Ibn Malik</b>, de <span class="font-arabic text-lg text-amber-200" dir="rtl">كَلَامُنَا لَفْظٌ مُفِيدٌ</span> jusqu'à <span class="font-arabic text-lg text-amber-200" dir="rtl">صَهْ وَحَيَّهَلْ</span>.<br><br>🎮 6 niveaux • 🧠 6 jeux • 🏅 6 badges • ✨ 2000+ XP<br>Les 3 types de mots, leurs signes, et les temps Madi / Mudari' / Amr n'auront plus aucun secret !</p>
+<div class="grid grid-cols-3 gap-2 text-xs mb-6"><div class="p-3 rounded-xl bg-white/5 border border-white/10">📖<br><b>Lis</b> la leçon</div><div class="p-3 rounded-xl bg-white/5 border border-white/10">⚔️<br><b>Relève</b> le défi</div><div class="p-3 rounded-xl bg-white/5 border border-white/10">👑<br><b>Deviens</b> héritier</div></div>
+<button onclick="closeOnboarding()" class="w-full py-4 rounded-2xl btn-gold font-black text-lg">بِسْمِ الله ! COMMENCER 🚀</button>
+</div>
+</div>
+
+<header id="hud" class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#070B1A]/85 border-b border-white/10">
+<div class="max-w-7xl mx-auto px-3 md:px-4 py-2.5 flex items-center gap-2 md:gap-3">
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-yellow-600 flex items-center justify-center text-2xl font-arabic font-bold text-black shadow-lg">ا</div>
+<div class="hidden sm:block"><div class="font-black leading-none text-sm">ALFIYYA <span class="gold-text">QUEST</span></div><div class="text-[10px] text-white/50">Ibn Malik • Vers 1-7</div></div>
+</div>
+<div class="flex-1 flex items-center gap-2 md:gap-3 justify-center min-w-0">
+<div class="hidden lg:block px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs"><span id="rank-name" class="font-bold">🎒 Tâlib</span></div>
+<div class="flex-1 max-w-[220px]">
+<div class="flex justify-between text-[10px] mb-1"><span class="text-amber-300 font-bold">✨ <span id="xp-val">0</span> XP</span><span id="progress-val" class="text-emerald-300 font-bold">0%</span></div>
+<div class="h-2 bg-white/10 rounded-full overflow-hidden"><div id="xp-bar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-700" style="width:0%"></div></div>
+<div class="h-1 mt-1 bg-white/5 rounded-full overflow-hidden"><div id="progress-bar" class="h-full bg-emerald-400 transition-all duration-700" style="width:0%"></div></div>
+</div>
+<div class="px-2.5 md:px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/30 text-xs font-bold whitespace-nowrap">🏅 <span id="badge-count">0/6</span></div>
+</div>
+<div class="flex gap-2 shrink-0">
+<button onclick="toggleSound()" id="soundBtn" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition" title="Son">🔊</button>
+<button onclick="resetProgress()" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 hover:bg-rose-500/20 transition" title="Recommencer">↺</button>
+</div>
+</div>
+<div class="h-0.5 bg-white/5"><div id="scroll-progress" class="h-full bg-gradient-to-r from-amber-400 to-yellow-300" style="width:0%"></div></div>
+</header>
+
+<main>
+<!-- HERO -->
+<section id="hero" class="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden">
+<div id="float-letters" class="absolute inset-0 overflow-hidden"></div>
+<div class="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center relative z-10 w-full">
+<div>
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs font-bold mb-6"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 🕌 ALFIYYA D'IBN MALIK • 7 VERSETS • 100% INTERACTIF</div>
+<h1 class="text-5xl md:text-7xl font-black leading-[1.05] mb-4">ALFIYYA<br><span class="gold-text font-ruqaa">QUEST</span></h1>
+<p class="font-arabic text-2xl md:text-3xl text-amber-100/90 mb-2" dir="rtl">مِنْ كَلَامُنَا لَفْظٌ مُفِيدٌ إِلَى صَهْ وَحَيَّهَلْ</p>
+<p class="text-white/70 text-lg leading-relaxed mb-6 max-w-xl">Le cours-jeu qui transforme la grammaire arabe en <b class="text-white">aventure épique</b>. Maîtrise les <b class="text-emerald-300">3 types de mots</b>, leurs <b class="text-amber-300">9 signes secrets</b> et les temps <b class="text-sky-300">Madi • Mudari' • Amr</b> — en français, simplement.</p>
+<div class="flex flex-wrap gap-3 mb-8">
+<button onclick="document.getElementById('journey').scrollIntoView({behavior:'smooth'})" class="px-8 py-4 rounded-2xl btn-gold font-black text-lg">⚔️ COMMENCER L'AVENTURE</button>
+<button onclick="document.getElementById('verses').scrollIntoView({behavior:'smooth'})" class="px-8 py-4 rounded-2xl glass font-bold hover:bg-white/10 transition">📜 Voir les 7 versets</button>
+</div>
+<div class="grid grid-cols-4 gap-2 md:gap-3 max-w-xl">
+<div class="p-3 rounded-2xl glass text-center"><div class="text-xl md:text-2xl font-black gold-text">7</div><div class="text-[10px] md:text-xs text-white/60">Versets</div></div>
+<div class="p-3 rounded-2xl glass text-center"><div class="text-xl md:text-2xl font-black text-emerald-300">3</div><div class="text-[10px] md:text-xs text-white/60">Piliers</div></div>
+<div class="p-3 rounded-2xl glass text-center"><div class="text-xl md:text-2xl font-black text-amber-300">9</div><div class="text-[10px] md:text-xs text-white/60">Signes</div></div>
+<div class="p-3 rounded-2xl glass text-center"><div class="text-xl md:text-2xl font-black text-sky-300">3</div><div class="text-[10px] md:text-xs text-white/60">Temps</div></div>
+</div>
+</div>
+<div class="relative">
+<div class="absolute -inset-4 bg-gradient-to-br from-amber-400/20 via-transparent to-emerald-400/10 rounded-[2rem] blur-2xl"></div>
+<div class="relative rounded-[2rem] p-8 glass glow-amber float-anim">
+<div class="flex justify-between items-center mb-4"><span class="text-xs font-bold tracking-widest text-amber-300">✨ VERS 1 • LE FONDEMENT</span><button onclick="speakArabic('كلامنا لفظ مفيد كاستقم واسم وفعل ثم حرف الكلم')" class="w-10 h-10 rounded-full bg-amber-400 text-black font-bold hover:scale-110 transition">🔊</button></div>
+<div class="font-arabic text-3xl md:text-4xl leading-[2] text-center text-amber-50 mb-4" dir="rtl">كَلَامُنَا لَفْظٌ مُفِيدٌ كَاسْتَقِمْ<br>وَاسْمٌ وَفِعْلٌ ثُمَّ حَرْفٌ الْكَلِمْ</div>
+<div class="text-center text-sm italic text-white/50 mb-4">Kalâmunâ lafzun mufîdun kas-taqim...</div>
+<div class="p-4 rounded-2xl bg-black/30 border border-white/10 text-sm text-center leading-relaxed">« Notre parole est un <b class="text-amber-300">son utile</b> comme <i>istaqim</i>, et les mots sont : <b class="text-emerald-300">Nom</b>, <b class="text-amber-300">Verbe</b>, puis <b class="text-violet-300">Particule</b>. »</div>
+<div class="mt-4 flex gap-2 justify-center text-xs">
+<span class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">📘 Ism</span>
+<span class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">⚡ Fi'l</span>
+<span class="px-3 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200">🔗 Harf</span>
+</div>
+</div>
+<div class="absolute -bottom-5 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-sm shadow-xl whitespace-nowrap animate-bounce">👇 Scroll pour jouer 👇</div>
+</div>
+</div>
+</section>
+
+<div class="border-y border-amber-300/20 bg-black/30 py-3 overflow-hidden">
+<div class="marquee-track gap-8 text-sm font-bold text-amber-200/70">
+<div class="flex gap-8 pr-8 whitespace-nowrap"><span>كَلَامُنَا لَفْظٌ مُفِيدٌ ✨</span><span>وَاسْمٌ وَفِعْلٌ ثُمَّ حَرْفٌ ✨</span><span>بِالْجَرِّ وَالتَّنْوِينِ ✨</span><span>بِتَا فَعَلْتَ وَأَتَتْ ✨</span><span>كَهَلْ وَفِي وَلَمْ ✨</span><span>نَحْوُ صَهْ وَحَيَّهَلْ ✨</span></div>
+<div class="flex gap-8 pr-8 whitespace-nowrap"><span>كَلَامُنَا لَفْظٌ مُفِيدٌ ✨</span><span>وَاسْمٌ وَفِعْلٌ ثُمَّ حَرْفٌ ✨</span><span>بِالْجَرِّ وَالتَّنْوِينِ ✨</span><span>بِتَا فَعَلْتَ وَأَتَتْ ✨</span><span>كَهَلْ وَفِي وَلَمْ ✨</span><span>نَحْوُ صَهْ وَحَيَّهَلْ ✨</span></div>
+</div>
+</div>
+
+<!-- VERSES -->
+<section id="verses" class="max-w-7xl mx-auto px-4 py-20">
+<div class="text-center mb-12">
+<div class="text-xs font-bold tracking-[.3em] text-amber-300 mb-3">📜 LE TRÉSOR À CONQUÉRIR</div>
+<h2 class="text-4xl md:text-5xl font-black mb-4">Les <span class="gold-text">7 Versets</span> du Début</h2>
+<p class="text-white/60 max-w-2xl mx-auto">Clique sur 🔊 pour écouter chaque vers en arabe. Chaque vers débloque un pouvoir grammatical. Apprends-les, ils sont ton armure !</p>
+</div>
+<div id="verses-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey" class="max-w-7xl mx-auto px-4 py-10 pb-20">
+<div class="text-center mb-10">
+<div class="text-xs font-bold tracking-[.3em] text-amber-300 mb-3">🗺️ TA ROUTE VERS LA MAÎTRISE</div>
+<h2 class="text-4xl md:text-5xl font-black mb-4">L'Académie <span class="gold-text">des 6 Niveaux</span></h2>
+<p class="text-white/60 max-w-2xl mx-auto">Lis la leçon 📖 puis relève le défi ⚔️. Chaque victoire rapporte XP + badge. Termine un niveau pour débloquer le suivant !</p>
+</div>
+<div class="grid lg:grid-cols-[340px_1fr] gap-6 items-start">
+<div class="lg:sticky lg:top-24">
+<div class="text-xs font-bold tracking-widest text-white/40 mb-3 px-1">🗺️ PARCOURS DU HÉROS</div>
+<div id="path-list" class="space-y-3"></div>
+<div class="mt-4 p-4 rounded-2xl bg-amber-400/5 border border-amber-300/20 text-xs text-white/60 leading-relaxed">💡 <b class="text-amber-200">Conseil de maître :</b> ne saute pas les leçons ! Le Boss final mélange TOUT : Kalam, signes du Ism, signes du Fi'l et les 3 temps.</div>
+</div>
+<div id="stage-card" class="rounded-[2rem] glass p-5 md:p-8 relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400"></div>
+<div id="stage-content"></div>
+</div>
+</div>
+</section>
+
+<!-- ANTISÈCHE -->
+<section id="antiseche" class="max-w-7xl mx-auto px-4 py-10 pb-20">
+<div class="text-center mb-10">
+<div class="text-xs font-bold tracking-[.3em] text-amber-300 mb-3">📜 TON ARME SECRÈTE</div>
+<h2 class="text-4xl md:text-5xl font-black mb-4">L'Antisèche <span class="gold-text">en Or</span></h2>
+<p class="text-white/60">Tout Ibn Malik sur une tablette. Reviens ici avant le Boss !</p>
+</div>
+<div class="grid lg:grid-cols-3 gap-5">
+<div class="rounded-3xl p-6 bg-gradient-to-br from-emerald-500/15 to-teal-500/5 border border-emerald-400/30">
+<div class="text-center mb-4"><div class="text-4xl mb-2">📘</div><h3 class="font-black text-xl text-emerald-300">Les 5 Signes du ISM</h3><div class="font-arabic text-white/60" dir="rtl">بِالْجَرِّ وَالتَّنْوِينِ وَالنِّدَا وَأَلْ وَمُسْنَدٍ</div><div class="text-[11px] text-white/40 mt-1">Mnémotechnique 🇫🇷 : <b>« Je Trouve Nadia Adorable et Merveilleuse »</b><br>Jarr • Tanwin • Nida • Al • Musnad</div></div>
+<div class="space-y-2.5 text-sm">
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-emerald-200">1. الجَرّ Jarr</b> — kasra / après <span class="font-arabic" dir="rtl">في من إلى على بـ</span> / mudaf ilayh<br><span class="font-arabic text-amber-200 text-base" dir="rtl">مَرَرْتُ بِرَجُلٍ</span> <span class="text-white/50 text-xs">— avec un homme</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-emerald-200">2. التَّنْوِين Tanwin</b> — ـٌ ـً ـٍ (jamais avec ال !)<br><span class="font-arabic text-amber-200 text-base" dir="rtl">رَجُلٌ • كِتَابًا • مَسْجِدٍ</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-emerald-200">3. النِّدَا Nida</b> — appel avec <span class="font-arabic" dir="rtl">يَا</span><br><span class="font-arabic text-amber-200 text-base" dir="rtl">يَا مُحَمَّدُ !</span> <span class="text-white/50 text-xs">— Ô Muhammad !</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-emerald-200">4. أَلْ Al-</b> — accepte ال التعريف<br><span class="font-arabic text-amber-200 text-base" dir="rtl">كِتَاب ← اَلْكِتَاب</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-emerald-200">5. المُسْنَد Musnad</b> — on parle de lui (sujet...)<br><span class="font-arabic text-amber-200 text-base" dir="rtl">اَلْعِلْمُ نُورٌ</span> <span class="text-white/50 text-xs">— la science (dont on dit qu'elle est lumière)</span></div>
+</div>
+<div class="mt-3 text-center text-xs font-bold text-emerald-300">✅ UN SEUL signe suffit pour prouver le Ism !</div>
+</div>
+<div class="rounded-3xl p-6 bg-gradient-to-br from-amber-500/15 to-orange-500/5 border border-amber-400/30">
+<div class="text-center mb-4"><div class="text-4xl mb-2">⚡</div><h3 class="font-black text-xl text-amber-300">Les 4 Signes du FI'L</h3><div class="font-arabic text-white/60" dir="rtl">بِتَا فَعَلْتَ وَأَتَتْ وَيَا افْعَلِي وَنُونِ أَقْبِلَنَّ</div><div class="text-[11px] text-white/40 mt-1">🇫🇷 <b>« Tu as Toi, Elle a Thé, Toi Fille Y, et Noun ! »</b></div></div>
+<div class="space-y-2.5 text-sm">
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-amber-200">1. تَاء فَعَلْتَ</b> — تُ تَ تِ du sujet (je/tu)<br><span class="font-arabic text-amber-200 text-base" dir="rtl">كَتَبْتُ • ذَهَبْتَ • فَعَلْتِ</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-amber-200">2. تَاء أَتَتْ</b> — تْ silencieuse (elle)<br><span class="font-arabic text-amber-200 text-base" dir="rtl">كَتَبَتْ • ذَهَبَتْ</span> <span class="text-white/50 text-xs">— elle a écrit</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-amber-200">3. يَاء افْعَلِي</b> — ي féminin (tu, fille)<br><span class="font-arabic text-amber-200 text-base" dir="rtl">اُكْتُبِي • تَكْتُبِينَ</span> <span class="text-white/50 text-xs">— écris ! / tu écris</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-amber-200">4. نُون أَقْبِلَنَّ</b> — نَّ d'insistance<br><span class="font-arabic text-amber-200 text-base" dir="rtl">اُكْتُبَنَّ • اِذْهَبَنَّ</span> <span class="text-white/50 text-xs">— écris vraiment !</span></div>
+</div>
+<div class="mt-3 text-center text-xs font-bold text-amber-300">✅ UN SEUL signe suffit pour prouver le Fi'l !</div>
+</div>
+<div class="rounded-3xl p-6 bg-gradient-to-br from-sky-500/15 to-violet-500/10 border border-sky-400/30">
+<div class="text-center mb-4"><div class="text-4xl mb-2">⏳</div><h3 class="font-black text-xl text-sky-300">Madi • Mudari' • Amr</h3><div class="font-arabic text-white/60" dir="rtl">مَاضٍ • مُضَارِع • أَمْر</div><div class="text-[11px] text-white/40 mt-1">+ le piège : <b>Ism Fi'l Amr</b> 🎭</div></div>
+<div class="space-y-2.5 text-sm">
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-stone-200">🏛️ MADI (passé)</b> — مبني<br>🧪 Accepte <b>تُ / تْ</b> ? → Madi !<br><span class="font-arabic text-amber-200 text-base" dir="rtl">كَتَبَ ← كَتَبْتُ / كَتَبَتْ</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-sky-200">🔄 MUDARI' (présent/futur)</b> — معرب, commence par <b>أنيت (أ ن ي ت)</b><br>🧪 Accepte <b>لَمْ</b> ? → Mudari' à 100% !<br><span class="font-arabic text-amber-200 text-base" dir="rtl">يَكْتُبُ ← لَمْ يَكْتُبْ</span></div>
+<div class="p-3 rounded-xl bg-black/25 border border-white/10"><b class="text-orange-200">📢 AMR (ordre)</b> — مبني<br>🧪 <b>Sens d'ordre + نَّ</b> ? → Amr vrai !<br><span class="font-arabic text-amber-200 text-base" dir="rtl">اُكْتُبْ ← اُكْتُبَنَّ</span></div>
+<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/30"><b class="text-rose-200">🎭 ISM FI'L (piège !)</b> — sens d'ordre MAIS <b>refuse نَّ</b> → c'est un NOM !<br><span class="font-arabic text-amber-200 text-base" dir="rtl">صَهْ (chut !) • حَيَّهَلْ (viens !)</span></div>
+<div class="p-3 rounded-xl bg-violet-500/10 border border-violet-400/30"><b class="text-violet-200">🔗 HARF</b> — ni signe Ism ni signe Fi'l : <span class="font-arabic text-base" dir="rtl">هَلْ • فِي • لَمْ • مِنْ</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- LABO -->
+<section id="labo" class="max-w-7xl mx-auto px-4 py-10 pb-20">
+<div class="text-center mb-10">
+<div class="text-xs font-bold tracking-[.3em] text-amber-300 mb-3">🧪 DISSECTION GRAMMATICALE</div>
+<h2 class="text-4xl md:text-5xl font-black mb-4">Laboratoire <span class="gold-text">des Mots</span></h2>
+<p class="text-white/60">Clique sur un mot pour voir son analyse complète : type, signe, preuve, astuce.</p>
+</div>
+<div class="grid lg:grid-cols-[1fr_1.1fr] gap-6 items-start">
+<div id="labo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+<div id="labo-detail"></div>
+</div>
+</section>
+
+<!-- DOJO -->
+<section id="dojo" class="max-w-5xl mx-auto px-4 py-10 pb-20">
+<div class="text-center mb-8">
+<div class="text-xs font-bold tracking-[.3em] text-amber-300 mb-3">🧠 ENTRAÎNEMENT DES HUFFADH</div>
+<h2 class="text-4xl md:text-5xl font-black mb-4">Dojo de <span class="gold-text">Mémorisation</span></h2>
+<p class="text-white/60">Cache les mots et teste-toi ! Clique sur un mot pour le cacher / révéler.</p>
+</div>
+<div class="rounded-3xl glass p-6 md:p-8">
+<div class="flex flex-col md:flex-row gap-3 mb-6">
+<select id="dojo-select" class="flex-1 p-3 rounded-xl bg-black/40 border border-white/15 text-sm font-bold"></select>
+<div class="flex gap-2 flex-wrap">
+<button onclick="dojoHideRandom()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold transition">🎲 Cacher 1</button>
+<button onclick="dojoHideAll()" class="px-4 py-2 rounded-xl bg-violet-500/30 border border-violet-400/40 hover:bg-violet-500/50 text-sm font-bold transition">🙈 Tout cacher</button>
+<button onclick="dojoShowAll()" class="px-4 py-2 rounded-xl bg-emerald-500/30 border border-emerald-400/40 hover:bg-emerald-500/50 text-sm font-bold transition">👁️ Tout voir</button>
+</div>
+</div>
+<div id="dojo-words" class="flex flex-wrap gap-2 justify-center mb-4 min-h-[120px]"></div>
+<div class="flex justify-between items-center text-sm"><span id="dojo-count" class="font-bold text-amber-300">0/0 cachés</span><button onclick="speakArabic(document.getElementById('dojo-select').selectedOptions[0].text)" class="text-xs px-3 py-1 rounded-full bg-white/10">🔊</button></div>
+<div id="dojo-translation" class="mt-3 text-center text-sm text-white/60 italic"></div>
+</div>
+</section>
+
+<!-- GLOSSAIRE -->
+<section id="glossaire" class="max-w-5xl mx-auto px-4 py-10 pb-24">
+<div class="text-center mb-8">
+<div class="text-xs font-bold tracking-[.3em] text-amber-300 mb-3">📖 DICTIONNAIRE DU NAHWÎ</div>
+<h2 class="text-4xl md:text-5xl font-black mb-4">Glossaire <span class="gold-text">Express</span></h2>
+</div>
+<input id="glo-search" oninput="renderGlossary(this.value)" placeholder="🔎 Cherche : tanwin, madi, harf..." class="w-full p-4 rounded-2xl bg-black/40 border border-white/15 mb-4 outline-none focus:border-amber-300/60 transition">
+<div id="glo-list" class="grid md:grid-cols-2 gap-3"></div>
+</section>
+</main>
+
+<footer class="border-t border-white/10 bg-black/40 py-10">
+<div class="max-w-7xl mx-auto px-4 text-center">
+<div class="font-ruqaa text-2xl gold-text mb-2">وَاللهُ يَقْضِي بِهِبَاتٍ وَافِرَة</div>
+<div class="font-black text-lg mb-1">ALFIYYA QUEST</div>
+<div class="text-white/50 text-sm mb-4">Cours-jeu interactif • Les 7 premiers vers • De Kalamuna à Sah wa Hayyahal • Explications 100% en français 🇫🇷</div>
+<div class="flex gap-3 justify-center flex-wrap">
+<button onclick="document.getElementById('journey').scrollIntoView({behavior:'smooth'})" class="px-6 py-2 rounded-full btn-gold font-bold text-sm">⚔️ Rejouer</button>
+<button onclick="resetProgress()" class="px-6 py-2 rounded-full glass font-bold text-sm hover:bg-white/10">↺ Réinitialiser</button>
+</div>
+<div class="text-[11px] text-white/30 mt-6">Conçu avec ❤️ pour les francophones amoureux de la langue arabe • Qu'Allah récompense Ibn Malik</div>
+</div>
+</footer>
+
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-6 left-6 z-40 w-12 h-12 rounded-2xl btn-gold font-black text-xl hidden">↑</button>
+
+<script>
+/* ================= DATA ================= */
+const VERSES=[
+{n:1,ar:"كَلَامُنَا لَفْظٌ مُفِيدٌ كَاسْتَقِمْ * وَاسْمٌ وَفِعْلٌ ثُمَّ حَرْفٌ الْكَلِمْ",tr:"Kalâmunâ lafzun mufîdun kas-taqim, wa-smun wa fi'lun thumma harfun al-kalim",fr:"Notre Kalam est un son utile, comme « istaqim » (tiens-toi droit). Et les composants sont : Nom, Verbe, puis Particule.",short:"Définition du Kalam + les 3 types de mots.",level:0},
+{n:2,ar:"وَاحِدُهُ كَلِمَةٌ وَالْقَوْلُ عَمّْ * وَكِلْمَةٌ بِهَا كَلَامٌ قَدْ يُؤَمّْ",tr:"Wâhiduhu kalimatun wal-qawlu 'amm, wa kilmatun bihâ kalâmun qad yu'amm",fr:"Son singulier est « kalima » (un mot). « Al-qawl » est plus général. Et parfois « kalima » désigne tout un discours.",short:"Kalima vs Kalim vs Qawl vs Kalam.",level:0},
+{n:3,ar:"بِالْجَرِّ وَالتَّنْوِينِ وَالنِّدَا وَأَلْ * وَمُسْنَدٍ لِلِاسْمِ تَمْيِيزٌ حَصَلْ",tr:"Bil-jarri wat-tanwîni wan-nidâ wa al, wa musnadin lil-ismi tamyîzun hasal",fr:"Par le Jarr, le Tanwin, le Nida, le Al- et le Musnad, on reconnaît et distingue le Nom (Ism).",short:"Les 5 signes du Nom (Ism).",level:2},
+{n:4,ar:"بِتَا فَعَلْتَ وَأَتَتْ وَيَا افْعَلِي * وَنُونِ أَقْبِلَنَّ فِعْلٌ يَنْجَلِي",tr:"Bi-tâ fa'alta wa atat wa yâ if'alî, wa nûni aqbilanna fi'lun yanjalî",fr:"Par le Tâ de fa'alta, le Tâ de atat, le Yâ de if'alî et le Nûn de aqbilanna, le Verbe (Fi'l) se révèle.",short:"Les 4 signes du Verbe (Fi'l).",level:3},
+{n:5,ar:"سِوَاهُمَا الْحَرْفُ كَهَلْ وَفِي وَلَمْ * فِعْلٌ مُضَارِعٌ يَلِي لَمْ كَيَشَمْ",tr:"Siwâhumâ al-harfu ka-hal wa fî wa lam, fi'lun mudâri'un yalî lam ka-yasham",fr:"Le reste est Harf, comme hal, fî, lam. Le verbe qui suit lam est Mudâri' (présent), comme yasham (il sent).",short:"Le Harf + reconnaître le Mudâri' par Lam.",level:4},
+{n:6,ar:"وَمَاضِيَ الْأَفْعَالِ بِالتَّا مِزْ وَسِمْ * بِالنُّونِ فِعْلَ الْأَمْرِ إِنْ أَمْرٌ فُهِمْ",tr:"Wa mâdiya-l-af'âli bit-tâ miz wa sim, bin-nûni fi'la-l-amri in amrun fuhim",fr:"Distingue le passé (Madi) par le Tâ, et marque l'impératif (Amr) par le Nûn si un ordre est compris.",short:"Mâdî par le Tâ, Amr par le Nûn.",level:4},
+{n:7,ar:"وَالْأَمْرُ إِنْ لَمْ يَكُ لِلنُّونِ مَحَلّْ * فِيهِ هُوَ اسْمٌ نَحْوُ صَهْ وَحَيَّهَلْ",tr:"Wal-amru in lam yaku lin-nûni mahall, fîhi huwa-smun nahwu sah wa hayyahal",fr:"Si un (faux) ordre refuse le Nûn, c'est un Nom ! Comme sah (chut !) et hayyahal (viens !).",short:"Ism Fi'l Amr : le piège sah & hayyahal.",level:4}
+];
+const LEVELS_META=[
+{id:0,icon:"💬",title:"Le Kalam Utile",sub:"Kalamuna lafzun mufid",verse:"Vers 1-2",xp:200,badge:"🎤 Maître du Kalam",color:"from-sky-500 to-blue-600",desc:"Qu'est-ce qu'une vraie phrase arabe ?"},
+{id:1,icon:"🧱",title:"Les 3 Piliers",sub:"Ism • Fi'l • Harf",verse:"Vers 1",xp:250,badge:"🧱 Architecte des Mots",color:"from-violet-500 to-purple-600",desc:"Trie les mots comme Ibn Malik."},
+{id:2,icon:"🔍",title:"Signes du Nom",sub:"Bil Jarri... Hassal",verse:"Vers 3",xp:300,badge:"🔎 Détective du Ism",color:"from-emerald-500 to-teal-600",desc:"5 preuves pour démasquer le Ism."},
+{id:3,icon:"⚡",title:"Signes du Verbe",sub:"Bi Ta Fa'alta... Yanjali",verse:"Vers 4",xp:300,badge:"⚡ Chasseur de Fi'l",color:"from-amber-500 to-orange-600",desc:"4 indices qui trahissent le verbe."},
+{id:4,icon:"⏳",title:"Maître du Temps",sub:"Madi • Mudari' • Amr",verse:"Vers 5-7",xp:400,badge:"⏳ Voyageur Temporel",color:"from-rose-500 to-red-600",desc:"Passé, présent, ordre + pièges."},
+{id:5,icon:"👑",title:"Boss : Ibn Malik",sub:"Examen Final",verse:"Vers 1-7",xp:500,badge:"👑 Héritier d'Ibn Malik",color:"from-yellow-400 to-amber-600",desc:"12 questions, 3 vies. Prouve-toi !"}
+];
+const KALAM_QUIZ=[
+{ar:"اِسْتَقِمْ",fr:"Tiens-toi droit !",isKalam:true,why:"Lafz + sens complet ! Même 1 seul mot peut être un Kalam : verbe + sujet caché (anta)."},
+{ar:"اَلْعِلْمُ نُورٌ",fr:"La science est lumière.",isKalam:true,why:"Phrase nominale complète : sujet (musnad ilayh) + info (musnad). On peut se taire après."},
+{ar:"إِنْ قَامَ زَيْدٌ ... ؟",fr:"Si Zayd se lève... (et alors ?)",isKalam:false,why:"Lafz mais PAS mufid : on attend la suite (la réponse de la condition). Ce n'est pas un Kalam."},
+{ar:"كِتَابٌ ... ؟",fr:"Un livre... (quoi ?)",isKalam:false,why:"Un mot isolé sans information. Pas de fayda = pas de Kalam."},
+{ar:"مُحَمَّدٌ رَسُولُ اللهِ",fr:"Muhammad est le Messager d'Allah.",isKalam:true,why:"Sens total et complet. C'est le Kalam parfait."},
+{ar:"فِي الْمَسْجِدِ ... ؟",fr:"Dans la mosquée... (quoi ? qui ?)",isKalam:false,why:"Il manque l'information ! Où ? Qui ? Pas mufid."},
+{ar:"اُكْتُبْ دَرْسَكَ",fr:"Écris ta leçon !",isKalam:true,why:"Phrase verbale complète : ordre + sujet caché + complément. Kalam !"},
+{ar:"هَلْ ذَهَبَ أَحْمَدُ ؟",fr:"Ahmad est-il parti ?",isKalam:true,why:"Question complète = Kalam mufid. On comprend parfaitement la demande."}
+];
+const SORT_WORDS=[
+{ar:"كِتَابٌ",fr:"livre",type:"ism"},{ar:"مَسْجِدٌ",fr:"mosquée",type:"ism"},{ar:"جَمِيلٌ",fr:"beau",type:"ism"},{ar:"اَلْعِلْمُ",fr:"la science",type:"ism"},
+{ar:"كَتَبَ",fr:"il a écrit",type:"fil"},{ar:"يَكْتُبُ",fr:"il écrit",type:"fil"},{ar:"اُكْتُبْ",fr:"écris !",type:"fil"},{ar:"ذَهَبَ",fr:"il est parti",type:"fil"},
+{ar:"فِي",fr:"dans",type:"harf"},{ar:"هَلْ",fr:"est-ce que ?",type:"harf"},{ar:"لَمْ",fr:"ne...pas",type:"harf"},{ar:"مِنْ",fr:"de",type:"harf"}
+];
+const ISM_QUIZ=[
+{sent:"الْكِتَابُ مُفِيدٌ",tr:"al-kitâbu mufîd — Le livre est utile",target:"الْكِتَابُ",q:"Quel signe prouve que le mot doré est un Ism ?",correct:3,explain:"Il commence par <b>ال</b> (Al-). Preuve exclusive du Ism ! Bonus : c'est aussi un Musnad (mubtada dont on parle)."},
+{sent:"يَا مُحَمَّدُ !",tr:"yâ Muhammad — Ô Muhammad !",target:"مُحَمَّدُ",q:"Quel signe prouve que c'est un Ism ?",correct:2,explain:"Il est appelé avec <b>يَا</b> (Nidâ). On ne peut appeler qu'un Nom, jamais un verbe !"},
+{sent:"مَرَرْتُ بِرَجُلٍ كَرِيمٍ",tr:"marartu bi-rajul — Je suis passé près d'un homme",target:"بِرَجُلٍ",q:"Quel signe prouve que رجل est un Ism ?",correct:0,explain:"Après <b>بِ</b> (harf jarr) + kasra + tanwin. Le <b>Jarr</b> est une preuve du Ism."},
+{sent:"جَاءَ رَجُلٌ",tr:"jâ'a rajulun — Un homme est venu",target:"رَجُلٌ",q:"Quel signe prouve que c'est un Ism ?",correct:1,explain:"Il porte le <b>tanwin ـٌ</b>. Le tanwin n'existe QUE sur les Noms, jamais sur un verbe !"},
+{sent:"اَلْعِلْمُ نُورٌ",tr:"al-'ilmu nûr — La science est lumière",target:"اَلْعِلْمُ",q:"En plus de ال, quel autre signe le prouve ?",correct:4,explain:"On lui attribue une info (lumière). C'est le <b>Musnad Ilayh</b> (sujet). On ne parle que d'un Nom."},
+{sent:"كِتَابُ زَيْدٍ جَدِيدٌ",tr:"kitâbu Zayd — Le livre de Zayd est nouveau",target:"زَيْدٍ",q:"Pourquoi زَيْدٍ est forcément un Ism ?",correct:0,explain:"C'est un <b>Mudâf Ilayh majrûr</b> (complément du nom, kasra + tanwin). Jarr + Tanwin = double preuve !"}
+];
+const FIL_QUIZ=[
+{sent:"كَتَبْتُ الدَّرْسَ",tr:"katabtu — J'ai écrit la leçon",target:"كَتَبْتُ",q:"Quel signe de Fi'l vois-tu ?",correct:0,explain:"<b>تُ</b> (Tâ Fa'alta du sujet « je »). Preuve du verbe + temps MADI."},
+{sent:"كَتَبَتْ فَاطِمَةُ",tr:"katabat — Elle a écrit",target:"كَتَبَتْ",q:"Quel signe de Fi'l ?",correct:1,explain:"<b>تْ</b> silencieuse (Tâ Atat) pour « elle ». Preuve du verbe + MADI."},
+{sent:"يَا بِنْتُ اُكْتُبِي",tr:"uktubî — Écris ! (à une fille)",target:"اُكْتُبِي",q:"Quel signe ?",correct:2,explain:"<b>ي</b> (Yâ If'alî) du féminin. Preuve du verbe, ici à l'impératif (Amr)."},
+{sent:"اُكْتُبَنَّ بِجِدٍّ",tr:"uktubanna — Écris vraiment avec sérieux !",target:"اُكْتُبَنَّ",q:"Quel signe ?",correct:3,explain:"<b>نَّ</b> (Nûn Aqbilanna) d'insistance. Preuve du verbe (Amr renforcé)."},
+{sent:"هَلْ ذَهَبْتَ ؟",tr:"dhahabta — Es-tu parti ?",target:"ذَهَبْتَ",q:"Quel signe ?",correct:0,explain:"<b>تَ</b> (Tâ Fa'alta pour « tu »). Preuve du verbe + MADI."},
+{sent:"أَنْتِ تَكْتُبِينَ",tr:"taktubîna — Tu écris (fille)",target:"تَكْتُبِينَ",q:"Quel signe dans ce Mudari' ?",correct:2,explain:"Le <b>ي + ن</b> : le Yâ de la مخاطبة (tu au féminin). Même famille que Yâ If'alî."}
+];
+const TIME_VERBS=[
+{ar:"كَتَبَ",tr:"kataba — il a écrit",type:"madi",accepts:{ta:true,lam:false,nun:false},hint:"Tu peux dire كَتَبْتُ / كَتَبَتْ → accepte Tâ → MADI."},
+{ar:"يَكْتُبُ",tr:"yaktubu — il écrit / écrira",type:"mudari",accepts:{ta:false,lam:true,nun:true},hint:"Tu peux dire لَمْ يَكْتُبْ → accepte Lam → MUDARI'. Commence par ي (أنيت)."},
+{ar:"اُكْتُبْ",tr:"uktub — écris !",type:"amr",accepts:{ta:false,lam:false,nun:true},hint:"Sens d'ordre + اُكْتُبَنَّ possible → AMR vrai."},
+{ar:"ذَهَبَ",tr:"dhahaba — il est parti",type:"madi",accepts:{ta:true,lam:false,nun:false},hint:"ذَهَبْتُ / ذَهَبَتْ → MADI."},
+{ar:"يَذْهَبُ",tr:"yadhhabu — il part / partira",type:"mudari",accepts:{ta:false,lam:true,nun:true},hint:"لَمْ يَذْهَبْ → MUDARI'."},
+{ar:"اِذْهَبْ",tr:"idhhab — va ! pars !",type:"amr",accepts:{ta:false,lam:false,nun:true},hint:"Ordre + اِذْهَبَنَّ → AMR."},
+{ar:"قَرَأَ",tr:"qara'a — il a lu",type:"madi",accepts:{ta:true,lam:false,nun:false},hint:"قَرَأْتُ → MADI."},
+{ar:"يَقْرَأُ",tr:"yaqra'u — il lit / lira",type:"mudari",accepts:{ta:false,lam:true,nun:true},hint:"لَمْ يَقْرَأْ → MUDARI'."},
+{ar:"اِقْرَأْ",tr:"iqra' — lis !",type:"amr",accepts:{ta:false,lam:false,nun:true},hint:"Premier mot du Coran ! Ordre + اِقْرَأَنَّ → AMR."},
+{ar:"صَهْ",tr:"sah — chut ! tais-toi !",type:"ismfil",accepts:{ta:false,lam:false,nun:false},hint:"Sens d'ordre MAIS صَهَنَّ impossible → ISM FI'L (piège !)."},
+{ar:"حَيَّهَلْ",tr:"hayyahal — accours ! viens !",type:"ismfil",accepts:{ta:false,lam:false,nun:false},hint:"Sens d'ordre MAIS refuse نَّ → ISM FI'L."},
+{ar:"يَشِمُّ",tr:"yashimmu — il sent (odeur)",type:"mudari",accepts:{ta:false,lam:true,nun:true},hint:"L'exemple d'Ibn Malik lui-même ! لَمْ يَشَمْ → MUDARI'."}
+];
+const BOSS_QUIZ=[
+{q:"Que signifie « Kalamuna lafzun mufid » ?",opts:["Notre parole est un son utile et complet","Notre parole est faite de lettres seulement","Notre parole fait toujours 3 mots","Notre parole n'a pas besoin de sens"],correct:0,explain:"Kalam = Lafz (son) + Mufid (sens complet)."},
+{q:"Combien de catégories de mots (Kalim) ?",opts:["2 : nom et verbe","3 : ism, fi'l, harf","4 : avec l'adjectif","5 : avec l'adverbe"],correct:1,explain:"Vers 1 : wa-smun wa fi'lun thumma harfun al-kalim."},
+{q:"Lequel est un HARF ?",ar:"كِتَاب • يَكْتُبُ • فِي • جَمِيل",opts:["كتاب (livre)","يكتب (il écrit)","في (dans)","جميل (beau)"],correct:2,explain:"في = particule de lieu, ni signe Ism ni signe Fi'l → Harf."},
+{q:"Dans « يا فاطمة », quel signe prouve le Ism ?",ar:"يَا فَاطِمَةُ",opts:["Al-Jarr","At-Tanwin","An-Nida (appel)","Le Tâ"],correct:2,explain:"Appelée avec يَا → Nidâ → Ism à 100%."},
+{q:"Dans « رجلٌ كريم », quel signe ?",ar:"رَجُلٌ كَرِيمٌ",opts:["Al-","Tanwin ـٌ","Nida","Nun"],correct:1,explain:"Le tanwin ـٌ n'existe que sur les Noms."},
+{q:"« كَتَبْتَ » contient quel signe de Fi'l ?",ar:"كَتَبْتَ",opts:["Tâ Atat (elle)","Tâ Fa'alta (tu)","Yâ If'alî","Nun"],correct:1,explain:"تَ du sujet « tu » → Tâ Fa'alta → Fi'l Madi."},
+{q:"« اُكْتُبِي » (écris ! fille) contient ?",ar:"اُكْتُبِي",opts:["Tâ Fa'alta","Tâ Atat","Yâ If'alî","Al-"],correct:2,explain:"Le ي féminin → Yâ If'alî → Fi'l Amr."},
+{q:"Comment reconnaître à coup sûr un Mudari' ?",opts:["Il accepte ال","Il accepte لَمْ devant lui","Il finit par ـٌ","Il est toujours long"],correct:1,explain:"Test en or : لَمْ + verbe possible → Mudari' ! Ex : لم يكتب."},
+{q:"« اُكْتُبَنَّ » prouve le Fi'l grâce à ?",ar:"اُكْتُبَنَّ",opts:["Tanwin","Nun At-Tawkid (نَّ)","Jarr","Nida"],correct:1,explain:"Le Nûn d'insistance → Nûn Aqbilanna → Fi'l."},
+{q:"Pourquoi « صَهْ » (chut !) est un Ism et pas un Amr ?",ar:"صَهْ",opts:["Il accepte le tanwin","Sens d'ordre mais REFUSE le Nûn","Il commence par Al","Il accepte Lam"],correct:1,explain:"Règle du vers 7 : ordre sans place pour Nûn = Ism (Ism Fi'l Amr)."},
+{q:"Quel verbe est au MADI ?",opts:["يَكْتُبُ","اُكْتُبْ","كَتَبَ","لَمْ يَكْتُبْ"],correct:2,explain:"كَتَبَ accepte كَتَبْتُ / كَتَبَتْ → Madi. Les autres : Mudari', Amr, Mudari'."},
+{q:"« لَمْ يَذْهَبْ » : يذهب est quel temps ?",ar:"لَمْ يَذْهَبْ",opts:["Madi","Mudari' (car après Lam)","Amr","Ism"],correct:1,explain:"Après لَمْ, c'est TOUJOURS un Mudari' majzum. Règle du vers 5."}
+];
+const LABO_DATA=[
+{ar:"الْكِتَابُ",tr:"al-kitâb",fr:"le livre",type:"ISM • Nom",color:"emerald",signe:"أَلْ (Al- hypocoristique)",preuve:"Commence par ال + peut prendre tanwin sans ال (كتابٌ) + peut être appelé (يا كتاب) + peut être sujet.",phrase:"الْكِتَابُ مُفِيدٌ",phraseFr:"Le livre est utile.",astuce:"Tu vois ال ? → 99% Ism !"},
+{ar:"رَجُلٌ",tr:"rajulun",fr:"un homme",type:"ISM • Nom",color:"emerald",signe:"التَّنْوِين (ٌ)",preuve:"Tanwin = signe exclusif du Ism. Jamais sur un verbe, jamais !",phrase:"جَاءَ رَجُلٌ كَرِيمٌ",phraseFr:"Un homme généreux est venu.",astuce:"ٌ ً ٍ → Ism direct, fonce !"},
+{ar:"يَا زَيْدُ",tr:"yâ Zayd",fr:"Ô Zayd !",type:"ISM • Nom",color:"emerald",signe:"النِّدَا (يا)",preuve:"Appelé avec يا. On n'appelle pas un verbe !",phrase:"يَا زَيْدُ اُكْتُبْ",phraseFr:"Ô Zayd, écris !",astuce:"Après يا → toujours Ism."},
+{ar:"فِي الْمَسْجِدِ",tr:"fî-l-masjid",fr:"dans la mosquée",type:"ISM • Nom",color:"emerald",signe:"الْجَرّ (في + kasra)",preuve:"Après harf jarr فِي + kasra. Double preuve !",phrase:"صَلَّيْتُ فِي الْمَسْجِدِ",phraseFr:"J'ai prié dans la mosquée.",astuce:"Après في / من / إلى / على / بـ → Ism majrur."},
+{ar:"كَتَبْتُ",tr:"katabtu",fr:"j'ai écrit",type:"FI'L • MADI",color:"amber",signe:"تَاء فَعَلْتَ (تُ)",preuve:"تُ du sujet (je). Accepte aussi تْ (elle) → donc MADI.",phrase:"كَتَبْتُ الدَّرْسَ",phraseFr:"J'ai écrit la leçon.",astuce:"تُ تَ تِ à la fin ? → Fi'l Madi !"},
+{ar:"كَتَبَتْ",tr:"katabat",fr:"elle a écrit",type:"FI'L • MADI",color:"amber",signe:"تَاء أَتَتْ (تْ)",preuve:"تْ silencieuse du féminin. Preuve de Madi.",phrase:"كَتَبَتْ فَاطِمَةُ",phraseFr:"Fatima a écrit.",astuce:"تْ sakina → elle a... → Madi."},
+{ar:"اُكْتُبِي",tr:"uktubî",fr:"écris ! (fille)",type:"FI'L • AMR",color:"amber",signe:"يَاء افْعَلِي (ي)",preuve:"ي féminin + sens d'ordre + accepte نَّ → AMR.",phrase:"يَا فَاطِمَةُ اُكْتُبِي",phraseFr:"Ô Fatima, écris !",astuce:"ي + ordre pour elle → Amr."},
+{ar:"اُكْتُبَنَّ",tr:"uktubanna",fr:"écris vraiment !",type:"FI'L • AMR",color:"amber",signe:"نُون أَقْبِلَنَّ (نَّ)",preuve:"Nun d'insistance + ordre → AMR confirmé.",phrase:"اُكْتُبَنَّ دَرْسَكَ",phraseFr:"Écris vraiment ta leçon !",astuce:"نَّ + ordre → Amr (ou Mudari' futur)."},
+{ar:"يَكْتُبُ",tr:"yaktubu",fr:"il écrit / écrira",type:"FI'L • MUDARI'",color:"sky",signe:"يَ + accepte لَمْ",preuve:"Commence par ي (de أنيت) + لَمْ يَكْتُبْ possible → MUDARI'.",phrase:"لَمْ يَكْتُبْ زَيْدٌ",phraseFr:"Zayd n'a pas écrit.",astuce:"Test لَمْ : si ça marche → Mudari' à 100% !"},
+{ar:"فِي",tr:"fî",fr:"dans",type:"HARF",color:"violet",signe:"Aucun (ni Ism ni Fi'l)",preuve:"Refuse ال, tanwin, يا, تُ, تْ, ي, نَّ → donc HARF.",phrase:"الْعِلْمُ فِي الصُّدُورِ",phraseFr:"La science est dans les poitrines.",astuce:"Petit mot de liaison sans sens seul → Harf."},
+{ar:"هَلْ",tr:"hal",fr:"est-ce que ?",type:"HARF",color:"violet",signe:"Aucun",preuve:"Ni signe Ism ni signe Fi'l. Sert à poser une question.",phrase:"هَلْ ذَهَبَ أَحْمَدُ ؟",phraseFr:"Ahmad est-il parti ?",astuce:"هل + phrase → question."},
+{ar:"لَمْ",tr:"lam",fr:"ne...pas (passé)",type:"HARF",color:"violet",signe:"Aucun + rend majzum",preuve:"Harf de négation + jazm. Ce qui suit est toujours Mudari'.",phrase:"لَمْ يَشَمْ زَيْدٌ",phraseFr:"Zayd n'a pas senti.",astuce:"Après لَمْ → toujours Mudari' majzum !"},
+{ar:"صَهْ",tr:"sah",fr:"chut ! tais-toi !",type:"ISM FI'L AMR",color:"rose",signe:"Sens d'ordre MAIS refuse نَّ",preuve:"Veut dire tais-toi mais صَهَنَّ impossible → c'est un ISM !",phrase:"صَهْ يَا وَلَدُ !",phraseFr:"Chut, ô garçon !",astuce:"Ordre qui refuse نَّ → Ism ! Piège d'Ibn Malik."},
+{ar:"حَيَّهَلْ",tr:"hayyahal",fr:"viens ! accours !",type:"ISM FI'L AMR",color:"rose",signe:"Sens d'ordre MAIS refuse نَّ",preuve:"Veut dire viens vite mais حَيَّهَلَنَّ impossible → ISM.",phrase:"حَيَّهَلْ إِلَى الصَّلَاةِ",phraseFr:"Accours à la prière !",astuce:"Même piège que صه."}
+];
+const GLOSSARY=[
+{t:"Kalam (كلام)",d:"Phrase utile : son (lafz) + sens complet (mufid). Ex : العلم نور."},
+{t:"Lafz (لفظ)",d:"Son prononcé avec les lettres arabes, émis par la bouche."},
+{t:"Mufid (مفيد)",d:"Utile : sens complet, on n'attend rien après. Test du silence."},
+{t:"Kalima (كلمة)",d:"Un seul mot. Ex : كتاب. Singulier de Kalim."},
+{t:"Kalim (كلم)",d:"3 mots ou plus, même sans sens. Ex : إن قام زيد."},
+{t:"Qawl (قول)",d:"Toute parole, utile ou non. Le plus général de tous."},
+{t:"Ism (اسم)",d:"Nom : sens sans temps. Ex : رجل, علم. Signes : jarr, tanwin, nida, Al, musnad."},
+{t:"Fi'l (فعل)",d:"Verbe : sens + temps. Ex : كتب, يكتب, اكتب."},
+{t:"Harf (حرف)",d:"Particule : pas de sens seul, relie. Ex : في, هل, لم, من."},
+{t:"Jarr (جر)",d:"Kasra, ou après harf jarr, ou mudaf ilayh. Signe du Ism."},
+{t:"Tanwin (تنوين)",d:"Double voyelle ـٌ ـً ـٍ. Exclusif au Ism."},
+{t:"Nida (ندا)",d:"Appel avec يا... Ex : يا محمد. Signe du Ism."},
+{t:"Al- (أل)",d:"ال التعريف. Ex : كتاب → الكتاب. Signe du Ism."},
+{t:"Musnad (مسند)",d:"Attribution : être sujet. Ex : العلمُ نور. Signe du Ism."},
+{t:"Madi (ماضي)",d:"Passé. Mabni. Reconnu par تُ تَ تِ et تْ. Ex : كتب."},
+{t:"Mudari' (مضارع)",d:"Présent/futur. Commence par أنيت, accepte لم. Ex : يكتب."},
+{t:"Amr (أمر)",d:"Ordre. Accepte نَّ + sens d'ordre. Ex : اكتب → اكتبنَّ."},
+{t:"Ism Fi'l Amr",d:"Faux ordre, vrai nom : sens d'ordre mais refuse نَّ. Ex : صه, حيهل."}
+];
+
+/* ================= LESSONS ================= */
+const LESSONS=[
+`<div class="space-y-5">
+<div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/30 text-sm">🎯 <b>Objectif :</b> Comprendre ce qu'est un <b>Kalam</b> (phrase utile) et le vocabulaire : Kalim, Kalima, Qawl. <b>Défi : 8 phrases à juger, il faut 6/8.</b></div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-amber-400/15 to-transparent border border-amber-300/30 text-center">
+<div class="font-arabic text-2xl md:text-3xl text-amber-100 mb-1" dir="rtl">كَلَامُنَا لَفْظٌ مُفِيدٌ كَاسْتَقِمْ</div>
+<div class="text-xs italic text-white/50 mb-2">Kalâmunâ lafzun mufîdun kas-taqim</div>
+<div class="text-sm text-white/80">« Notre <b>Kalam</b> est un <b>son utile</b>, comme <b>istaqim</b> (tiens-toi droit !) »</div>
+<button onclick="speakArabic('كلامنا لفظ مفيد كاستقم')" class="mt-2 text-xs px-4 py-1.5 rounded-full bg-white/10 hover:bg-amber-400 hover:text-black transition font-bold">🔊 Écouter le vers</button>
+</div>
+<div class="grid md:grid-cols-2 gap-4">
+<div class="p-5 rounded-2xl bg-white/5 border border-white/10 text-center"><div class="text-3xl mb-2">🗣️</div><div class="font-bold text-lg mb-1">1. LAFZ (لفظ)</div><div class="text-sm text-white/70">Un <b>son prononcé</b> avec la bouche, avec des lettres arabes. Ex : <span class="font-arabic text-lg text-amber-200" dir="rtl">كتاب</span>. Un geste ou un écrit seul n'est PAS un lafz.</div></div>
+<div class="p-5 rounded-2xl bg-white/5 border border-white/10 text-center"><div class="text-3xl mb-2">💡</div><div class="font-bold text-lg mb-1">2. MUFID (مفيد)</div><div class="text-sm text-white/70"><b>Sens complet</b> : l'auditeur comprend et n'attend plus rien. On peut <b>se taire</b> après. C'est le <b>test du silence</b>.</div></div>
+</div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-amber-400/10 to-transparent border border-amber-300/20">
+<div class="font-bold mb-2">⭐ Pourquoi <span class="font-arabic text-xl" dir="rtl">اِسْتَقِمْ</span> (istaqim) est un Kalam complet avec UN seul mot ?</div>
+<div class="text-sm text-white/75 leading-relaxed"><b>استقم</b> = verbe d'ordre (fi'l amr) + <b>sujet caché</b> (أَنْتَ = toi). Donc « <b>Tiens-toi droit, toi !</b> » → phrase complète → Kalam ! Retiens : <b>un seul mot peut être un Kalam s'il est utile.</b></div>
+</div>
+<div class="overflow-x-auto rounded-2xl border border-white/10">
+<table class="w-full text-sm min-w-[500px]"><thead><tr class="bg-white/10"><th class="p-3 text-left">Exemple</th><th class="p-3">Kalam ?</th><th class="p-3 text-left">Pourquoi ?</th></tr></thead>
+<tbody class="divide-y divide-white/10">
+<tr class="bg-emerald-500/5"><td class="p-3"><span class="font-arabic text-lg" dir="rtl">اَلْعِلْمُ نُورٌ</span><br><span class="text-xs text-white/50">La science est lumière</span></td><td class="p-3 text-center text-2xl">✅</td><td class="p-3 text-white/70">Sens complet, silence possible.</td></tr>
+<tr><td class="p-3"><span class="font-arabic text-lg" dir="rtl">إِنْ قَامَ زَيْدٌ ...</span><br><span class="text-xs text-white/50">Si Zayd se lève... (et alors ?)</span></td><td class="p-3 text-center text-2xl">❌</td><td class="p-3 text-white/70">On attend la suite ! Pas mufid.</td></tr>
+<tr class="bg-emerald-500/5"><td class="p-3"><span class="font-arabic text-lg" dir="rtl">اُكْتُبْ دَرْسَكَ</span><br><span class="text-xs text-white/50">Écris ta leçon !</span></td><td class="p-3 text-center text-2xl">✅</td><td class="p-3 text-white/70">Ordre complet.</td></tr>
+<tr><td class="p-3"><span class="font-arabic text-lg" dir="rtl">فِي الْمَسْجِدِ ...</span><br><span class="text-xs text-white/50">Dans la mosquée... (qui ? quoi ?)</span></td><td class="p-3 text-center text-2xl">❌</td><td class="p-3 text-white/70">Info manquante !</td></tr>
+</tbody></table>
+</div>
+<div class="p-5 rounded-2xl bg-violet-500/10 border border-violet-400/30">
+<div class="font-bold mb-3">📚 Le vocabulaire d'Ibn Malik (vers 2) :</div>
+<div class="grid sm:grid-cols-2 gap-3 text-sm">
+<div class="p-3 rounded-xl bg-black/25"><b>كَلِمَة Kalima</b> = 1 mot<br><span class="text-white/60">Ex : كتاب</span></div>
+<div class="p-3 rounded-xl bg-black/25"><b>كَلِم Kalim</b> = 3+ mots (sens ou non)<br><span class="text-white/60">Ex : إن قام زيد</span></div>
+<div class="p-3 rounded-xl bg-black/25"><b>كَلَام Kalam</b> = phrase utile<br><span class="text-white/60">Ex : العلم نور</span></div>
+<div class="p-3 rounded-xl bg-black/25"><b>قَوْل Qawl</b> = toute parole (le plus général)<br><span class="text-white/60">Utile ou non</span></div>
+</div>
+<div class="text-xs text-white/60 mt-3">💡 Parfois <b>kalima</b> désigne tout un discours ! Ex : « kalimat at-tawhid » = <span class="font-arabic" dir="rtl">لا إله إلا الله</span>.</div>
+</div>
+</div>`,
+
+`<div class="space-y-5">
+<div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/30 text-sm">🎯 <b>Objectif :</b> Classer n'importe quel mot en <b>Ism, Fi'l ou Harf</b>. C'est la base de TOUTE la grammaire ! <b>Défi : trier 12 mots.</b></div>
+<div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+<div class="font-arabic text-2xl text-amber-100" dir="rtl">وَاسْمٌ وَفِعْلٌ ثُمَّ حَرْفٌ الْكَلِمْ</div>
+<div class="text-sm text-white/70">« Les mots sont : <b class="text-emerald-300">Nom</b>, <b class="text-amber-300">Verbe</b>, puis <b class="text-violet-300">Particule</b> »</div>
+</div>
+<div class="grid md:grid-cols-3 gap-4">
+<div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-center hover:-translate-y-1 transition"><div class="text-4xl mb-2">📘</div><div class="font-black text-emerald-300 text-lg">ISM • اسم</div><div class="text-xs text-white/50 mb-2">LE NOM</div><div class="text-sm text-white/75">Sens <b>sans temps</b>. Stable.<br><br><span class="font-arabic text-xl" dir="rtl">كِتَابٌ • مَسْجِدٌ • جَمِيلٌ</span><br><span class="text-xs">livre • mosquée • beau</span></div><div class="mt-3 text-xs p-2 rounded-lg bg-emerald-400/10 font-bold">🧪 Accepte ال ? → Ism !</div></div>
+<div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-center hover:-translate-y-1 transition"><div class="text-4xl mb-2">⚡</div><div class="font-black text-amber-300 text-lg">FI'L • فعل</div><div class="text-xs text-white/50 mb-2">LE VERBE</div><div class="text-sm text-white/75">Sens <b>+ temps</b>. Se conjugue.<br><br><span class="font-arabic text-xl" dir="rtl">كَتَبَ • يَكْتُبُ • اُكْتُبْ</span><br><span class="text-xs">il écrivit • il écrit • écris !</span></div><div class="mt-3 text-xs p-2 rounded-lg bg-amber-400/10 font-bold">🧪 Ça se conjugue ? → Fi'l !</div></div>
+<div class="p-5 rounded-2xl bg-violet-500/10 border border-violet-400/40 text-center hover:-translate-y-1 transition"><div class="text-4xl mb-2">🔗</div><div class="font-black text-violet-300 text-lg">HARF • حرف</div><div class="text-xs text-white/50 mb-2">LA PARTICULE</div><div class="text-sm text-white/75"><b>Pas de sens seul</b>. Relie les mots.<br><br><span class="font-arabic text-xl" dir="rtl">فِي • هَلْ • لَمْ • مِنْ</span><br><span class="text-xs">dans • est-ce que • ne...pas • de</span></div><div class="mt-3 text-xs p-2 rounded-lg bg-violet-400/10 font-bold">🧪 Ni l'un ni l'autre ? → Harf !</div></div>
+</div>
+<div class="p-5 rounded-2xl bg-black/30 border border-white/10">
+<div class="font-bold mb-3">🧭 La méthode en 3 questions (par cœur !) :</div>
+<div class="space-y-2 text-sm">
+<div class="p-3 rounded-xl bg-amber-400/10 border border-amber-300/20"><b>1. Ça indique un TEMPS ?</b> (passé / présent / ordre) → <b class="text-amber-300">FI'L ⚡</b></div>
+<div class="p-3 rounded-xl bg-emerald-400/10 border border-emerald-300/20"><b>2. Je peux mettre ال ou ـٌ ou يا devant ?</b> → <b class="text-emerald-300">ISM 📘</b></div>
+<div class="p-3 rounded-xl bg-violet-400/10 border border-violet-300/20"><b>3. Ni l'un ni l'autre ? Petit mot de liaison ?</b> → <b class="text-violet-300">HARF 🔗</b></div>
+</div>
+<div class="text-xs text-white/50 mt-3">Exemple : <span class="font-arabic" dir="rtl">العلم</span> → ال → Ism. <span class="font-arabic" dir="rtl">يكتب</span> → présent → Fi'l. <span class="font-arabic" dir="rtl">في</span> → liaison → Harf.</div>
+</div>
+</div>`,
+
+`<div class="space-y-5">
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-sm">🎯 <b>Objectif :</b> Connaître les <b>5 signes du Nom</b> par cœur. <b>Défi : 6 énigmes de détective, il faut 4/6.</b><br>🇫🇷 Mémo : <b>« Je Trouve Nadia Adorable et Merveilleuse »</b> = Jarr, Tanwin, Nida, Al, Musnad.</div>
+<div class="p-4 rounded-2xl bg-white/5 border text-center"><div class="font-arabic text-xl text-amber-100" dir="rtl">بِالْجَرِّ وَالتَّنْوِينِ وَالنِّدَا وَأَلْ وَمُسْنَدٍ لِلِاسْمِ تَمْيِيزٌ حَصَلْ</div><div class="text-xs text-white/60 mt-1">« Par le Jarr, le Tanwin, le Nida, le Al- et le Musnad, le Nom se distingue. »</div></div>
+<div class="grid md:grid-cols-2 gap-3 text-sm">
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30"><div class="font-black text-emerald-300 mb-1">1. الجَرّ — Al-Jarr ⬇️</div><div class="text-white/75">La <b>kasra</b>, ou après <span class="font-arabic" dir="rtl">فِي مِنْ إِلَى عَلَى بِـ</span>, ou <b>complément du nom</b> (mudaf ilayh).<br><span class="font-arabic text-lg text-amber-200" dir="rtl">مَرَرْتُ بِرَجُلٍ</span> <span class="text-xs text-white/50">— près d'un homme</span><br><span class="font-arabic text-lg text-amber-200" dir="rtl">كِتَابُ زَيْدٍ</span> <span class="text-xs text-white/50">— le livre de Zayd</span></div></div>
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30"><div class="font-black text-emerald-300 mb-1">2. التَّنْوِين — At-Tanwin 🔔</div><div class="text-white/75">La <b>double voyelle</b> ـٌ ـً ـٍ à la fin. <b>Jamais avec ال !</b> 100% Ism.<br><span class="font-arabic text-lg text-amber-200" dir="rtl">رَجُلٌ • كِتَابًا • مَسْجِدٍ</span></div></div>
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30"><div class="font-black text-emerald-300 mb-1">3. النِّدَا — An-Nida 📢</div><div class="text-white/75">Peut être <b>appelé</b> avec <span class="font-arabic" dir="rtl">يَا أَيَا هَيَا</span>. On n'appelle pas un verbe !<br><span class="font-arabic text-lg text-amber-200" dir="rtl">يَا مُحَمَّدُ ! يَا رَجُلُ !</span></div></div>
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30"><div class="font-black text-emerald-300 mb-1">4. أَلْ — Al- 🏷️</div><div class="text-white/75">Accepte <b>ال التعريف</b> (le/la). Le signe le plus visible.<br><span class="font-arabic text-lg text-amber-200" dir="rtl">كِتَاب ← اَلْكِتَابُ</span></div></div>
+</div>
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-sm"><div class="font-black text-emerald-300 mb-1">5. المُسْنَد — Al-Musnad 💬 (le plus subtil !)</div><div class="text-white/75">On peut <b>lui attribuer une information</b> : être <b>sujet</b> (on parle de lui). Ex : <span class="font-arabic text-lg text-amber-200" dir="rtl">اَلْعِلْمُ نُورٌ</span> — « العلم » est le sujet dont on dit qu'il est lumière. Un verbe ne peut jamais être sujet !</div></div>
+<div class="p-3 rounded-2xl bg-amber-400/10 border border-amber-300/30 text-center text-sm font-bold">⚖️ RÈGLE D'OR : <span class="text-amber-300">UN SEUL signe suffit</span> pour prouver que c'est un Ism !</div>
+</div>`,
+
+`<div class="space-y-5">
+<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-sm">🎯 <b>Objectif :</b> Connaître les <b>4 signes du Verbe</b>. <b>Défi : 6 énigmes, il faut 4/6.</b><br>🇫🇷 Mémo : <b>« Tu-Toi, Elle-Thé, Fille-Y, et Noun ! »</b></div>
+<div class="p-4 rounded-2xl bg-white/5 border text-center"><div class="font-arabic text-xl text-amber-100" dir="rtl">بِتَا فَعَلْتَ وَأَتَتْ وَيَا افْعَلِي وَنُونِ أَقْبِلَنَّ فِعْلٌ يَنْجَلِي</div><div class="text-xs text-white/60 mt-1">« Par le Tâ de fa'alta, de atat, le Yâ de if'alî et le Nûn de aqbilanna, le verbe se révèle. »</div></div>
+<div class="grid md:grid-cols-2 gap-3 text-sm">
+<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30"><div class="font-black text-amber-300 mb-1">1. تَاء فَعَلْتَ — Tâ du sujet 🙋</div><div class="text-white/75"><b>تُ تَ تِ</b> à la fin = je / tu (masc/fém).<br><span class="font-arabic text-lg text-amber-200" dir="rtl">كَتَبْتُ (j'ai écrit) • ذَهَبْتَ (tu es parti) • فَعَلْتِ (tu as fait, fille)</span><br><span class="text-xs text-white/50">→ Toujours un MADI.</span></div></div>
+<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30"><div class="font-black text-amber-300 mb-1">2. تَاء أَتَتْ — Tâ de « elle » 👩</div><div class="text-white/75"><b>تْ silencieuse</b> (sukun) = elle.<br><span class="font-arabic text-lg text-amber-200" dir="rtl">كَتَبَتْ (elle a écrit) • ذَهَبَتْ (elle est partie)</span><br><span class="text-xs text-white/50">→ Toujours un MADI. Ne confonds pas avec ة du nom !</span></div></div>
+<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30"><div class="font-black text-amber-300 mb-1">3. يَاء افْعَلِي — Yâ féminin 👧</div><div class="text-white/75"><b>ي</b> pour « tu » au féminin (ordre ou présent).<br><span class="font-arabic text-lg text-amber-200" dir="rtl">اُكْتُبِي (écris !) • تَكْتُبِينَ (tu écris)</span></div></div>
+<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30"><div class="font-black text-amber-300 mb-1">4. نُون أَقْبِلَنَّ — Nûn d'insistance 💪</div><div class="text-white/75"><b>نَّ / نْ</b> à la fin pour insister (« vraiment ! »).<br><span class="font-arabic text-lg text-amber-200" dir="rtl">اُكْتُبَنَّ (écris vraiment !) • اِذْهَبَنْ</span><br><span class="text-xs text-white/50">→ Amr ou Mudari' futur.</span></div></div>
+</div>
+<div class="p-3 rounded-2xl bg-emerald-400/10 border border-emerald-300/30 text-center text-sm font-bold">⚖️ RÈGLE D'OR : <span class="text-emerald-300">UN SEUL signe suffit</span> pour prouver que c'est un Fi'l ! Et un Ism n'acceptera JAMAIS ces 4 signes.</div>
+</div>`,
+
+`<div class="space-y-5">
+<div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-400/30 text-sm">🎯 <b>Objectif :</b> Reconnaître <b>Madi, Mudari', Amr</b> + le piège <b>Ism Fi'l</b> + le <b>Harf</b>. <b>Défi chrono : 10 verbes, il faut 7/10 en 90s.</b></div>
+<div class="p-4 rounded-2xl bg-violet-500/10 border border-violet-400/30 text-sm"><b class="text-violet-200">🔗 LE HARF (vers 5) :</b> <span class="text-white/75">« Siwâhumâ al-harf » = tout ce qui n'accepte <b>ni signe du Ism, ni signe du Fi'l</b> → Harf. Toujours invariable (mabni).</span><br><div class="mt-2 flex flex-wrap gap-2"><span class="px-3 py-1 rounded-full bg-black/30 font-arabic text-lg" dir="rtl">هَلْ</span><span class="text-xs self-center">question</span><span class="px-3 py-1 rounded-full bg-black/30 font-arabic text-lg" dir="rtl">فِي</span><span class="text-xs self-center">dans</span><span class="px-3 py-1 rounded-full bg-black/30 font-arabic text-lg" dir="rtl">لَمْ</span><span class="text-xs self-center">négation passé + jazm</span></div></div>
+<div class="grid md:grid-cols-3 gap-3 text-sm">
+<div class="p-4 rounded-2xl bg-stone-500/10 border border-stone-400/30"><div class="font-black text-lg mb-1">🏛️ MADI • ماضي</div><div class="text-xs text-white/50 mb-2">PASSÉ • مبني (invariable)</div><div class="text-white/75">Action <b>finie</b>.<br>🧪 <b>Test : accepte تُ / تْ ?</b><br><span class="font-arabic text-lg text-amber-200" dir="rtl">كَتَبَ ← كَتَبْتُ / كَتَبَتْ</span><br><span class="text-xs">Ex : ذهب, قرأ, فعل</span></div></div>
+<div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/30"><div class="font-black text-lg mb-1 text-sky-200">🔄 MUDARI' • مضارع</div><div class="text-xs text-white/50 mb-2">PRÉSENT / FUTUR • معرب</div><div class="text-white/75">Commence par <b>أَنَيْتُ (أ ن ي ت)</b>.<br>🧪 <b>Test : accepte لَمْ ?</b> → 100% Mudari' !<br><span class="font-arabic text-lg text-amber-200" dir="rtl">يَكْتُبُ ← لَمْ يَكْتُبْ</span><br><span class="text-xs">Ex : l'exemple du vers : يَشِمُّ → لم يشم</span></div></div>
+<div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-400/30"><div class="font-black text-lg mb-1 text-orange-200">📢 AMR • أمر</div><div class="text-xs text-white/50 mb-2">ORDRE • مبني</div><div class="text-white/75"><b>Double test :</b> 1) sens d'ordre ? 2) accepte <b>نَّ</b> ?<br><span class="font-arabic text-lg text-amber-200" dir="rtl">اُكْتُبْ ← اُكْتُبَنَّ</span><br><span class="text-xs">Ex : اذهب, اقرأ, اجلس</span></div></div>
+</div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-rose-500/15 to-pink-500/5 border border-rose-400/40">
+<div class="font-black text-rose-200 mb-2">🎭 LE PIÈGE D'IBN MALIK — Ism Fi'l Amr (vers 7) :</div>
+<div class="text-sm text-white/75 leading-relaxed">« <b>Si un ordre n'a pas de place pour le Nûn, c'est un NOM !</b> » Certains mots ont le <b>sens</b> d'un ordre mais <b>refusent نَّ</b> → ce sont des <b>Ism</b> déguisés !<br><br><span class="font-arabic text-2xl text-amber-200" dir="rtl">صَهْ</span> = « Chut ! Tais-toi ! » mais <span class="font-arabic" dir="rtl">صَهَنَّ</span> impossible → <b>ISM</b> ✅<br><span class="font-arabic text-2xl text-amber-200" dir="rtl">حَيَّهَلْ</span> = « Viens ! Accours ! » mais refuse نَّ → <b>ISM</b> ✅</div>
+</div>
+<div class="p-4 rounded-2xl bg-black/30 border border-white/10 text-sm">
+<div class="font-bold mb-2">🧭 L'arbre de décision (à utiliser dans le défi avec les boutons 🧪) :</div>
+<div class="text-white/75 leading-loose">Mot suspect → <b>accepte تُ / تْ ?</b> OUI → <b>🏛️ MADI</b> • NON → <b>accepte لَمْ ?</b> OUI → <b>🔄 MUDARI'</b> • NON → <b>sens d'ordre + accepte نَّ ?</b> OUI → <b>📢 AMR</b> • <b>sens d'ordre mais refuse نَّ ?</b> → <b>🎭 ISM FI'L</b></div>
+</div>
+</div>`,
+
+`<div class="space-y-5">
+<div class="p-5 rounded-2xl bg-gradient-to-br from-yellow-400/15 to-amber-500/5 border border-yellow-300/30 text-center">
+<div class="text-4xl mb-2">👑</div>
+<div class="font-black text-xl mb-1">L'Examen d'Ibn Malik en personne !</div>
+<div class="text-sm text-white/70"><b>12 questions</b> • <b>20 secondes</b> par question • <b>❤️❤️❤️ 3 vies</b> • Il faut <b>8/12</b> pour triompher.<br>Tout est mélangé : Kalam, Ism, Fi'l, Harf, Madi, Mudari', Amr, Sah & Hayyahal.</div>
+</div>
+<div class="grid md:grid-cols-2 gap-3 text-sm">
+<div class="p-4 rounded-2xl bg-white/5 border border-white/10"><b>📝 Révise avant :</b><ul class="mt-2 space-y-1 text-white/70"><li>• Kalam = lafz + mufid (test du silence)</li><li>• Ism : Jarr, Tanwin, Nida, Al, Musnad</li><li>• Fi'l : Tâ fa'alta, Tâ atat, Yâ if'alî, Nûn</li></ul></div>
+<div class="p-4 rounded-2xl bg-white/5 border border-white/10"><b>⏳ Révise avant (suite) :</b><ul class="mt-2 space-y-1 text-white/70"><li>• Madi ← تُ / تْ • Mudari' ← لَمْ + أنيت</li><li>• Amr ← ordre + نَّ • Harf ← rien !</li><li>• صه / حيهل : ordre sans نَّ = Ism !</li></ul></div>
+</div>
+<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-sm text-center">💡 <b>Astuce de champion :</b> lis VITE mais réfléchis au <b>test</b> (ال ? ـٌ ? يا ? تُ ? لَمْ ? نَّ ?). Le signe ne ment jamais ! Bonne chance, futur Warith Ibn Malik !</div>
+</div>`
+];
+
+/* ================= STATE & UTILS ================= */
+let state={xp:0,completed:[],current:0,badges:[]};
+let soundOn=true, audioCtx=null, currentTimer=null;
+function save(){try{localStorage.setItem('alfiyya_quest_v1',JSON.stringify(state))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('alfiyya_quest_v1'));if(s)state={...state,...s}}catch(e){}}
+function getRank(){const c=state.completed.length;
+if(c>=6)return{name:"👑 Wârith Ibn Mâlik",color:"text-yellow-300"};
+if(c>=5)return{name:"📜 Ustâdh An-Nahw",color:"text-amber-300"};
+if(c>=4)return{name:"🔬 Mu'rib",color:"text-rose-300"};
+if(c>=3)return{name:"🧠 Nahwî",color:"text-emerald-300"};
+if(c>=2)return{name:"🔎 Mustakshif",color:"text-sky-300"};
+if(c>=1)return{name:"🌱 Murîd",color:"text-violet-300"};
+return{name:"🎒 Tâlib",color:"text-white/70"}}
+function updateHUD(){document.getElementById('xp-val').textContent=state.xp;
+document.getElementById('xp-bar').style.width=Math.min(100,state.xp/2500*100)+'%';
+const r=getRank();const rn=document.getElementById('rank-name');rn.textContent=r.name;rn.className='font-bold '+r.color;
+document.getElementById('badge-count').textContent=state.badges.length+'/6';
+document.getElementById('progress-val').textContent=Math.round(state.completed.length/6*100)+'%';
+document.getElementById('progress-bar').style.width=(state.completed.length/6*100)+'%';}
+function addXP(n){state.xp+=n;save();updateHUD();}
+function playTone(type){if(!soundOn)return;try{
+if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+const ctx=audioCtx,now=ctx.currentTime;
+function beep(f,d,dl=0,t='sine',v=.18){const o=ctx.createOscillator(),g=ctx.createGain();o.type=t;o.frequency.setValueAtTime(f,now+dl);g.gain.setValueAtTime(v,now+dl);g.gain.exponentialRampToValueAtTime(.001,now+dl+d);o.connect(g);g.connect(ctx.destination);o.start(now+dl);o.stop(now+dl+d);}
+if(type==='click')beep(620,.08);
+else if(type==='correct'){beep(523,.14);beep(659,.14,.11);beep(784,.28,.22);}
+else if(type==='wrong'){beep(200,.28,0,'sawtooth',.12);beep(150,.28,.14,'sawtooth',.12);}
+else if(type==='win'){[523,659,784,1046,784,1046,1318].forEach((f,i)=>beep(f,.18,i*.13));}
+}catch(e){}}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)playTone('click');toast(soundOn?"🔊 Son activé":"🔇 Son coupé","info");}
+function toast(msg,type='info'){const c=document.getElementById('toast-container');
+const col={info:'border-sky-400/40 bg-sky-500/25',success:'border-emerald-400/40 bg-emerald-500/25',error:'border-rose-400/40 bg-rose-500/25'};
+const el=document.createElement('div');el.className='px-4 py-3 rounded-xl border backdrop-blur text-sm font-bold shadow-xl mb-2 '+(col[type]||col.info);el.style.animation='pop .3s ease';el.textContent=msg;c.appendChild(el);
+setTimeout(()=>{el.style.transition='.3s';el.style.opacity='0';el.style.transform='translateY(-10px)';setTimeout(()=>el.remove(),300)},2600);}
+function speakArabic(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/\*/g,' '));u.lang='ar-SA';u.rate=.65;u.pitch=1;speechSynthesis.speak(u);toast("🔊 Lecture en arabe...","info");}catch(e){toast("Audio non supporté","error");}}
+function clearAllTimers(){if(currentTimer){clearInterval(currentTimer);currentTimer=null;}if(window._bossTimer){clearInterval(window._bossTimer);window._bossTimer=null;}}
+function resetProgress(){if(confirm("Recommencer toute l'aventure ? (XP et badges effacés)")){localStorage.removeItem('alfiyya_quest_v1');state={xp:0,completed:[],current:0,badges:[]};updateHUD();renderPath();loadLevel(0);toast("Aventure réinitialisée. Bismillah !","info");}}
+function closeOnboarding(){document.getElementById('onboarding').style.display='none';localStorage.setItem('alfiyya_seen','1');playTone('win');}
+
+/* ================= RENDER STATIC ================= */
+function renderVerses(){const g=document.getElementById('verses-grid');g.innerHTML='';
+VERSES.forEach(v=>{const clean=v.ar.replace(/\*/g,' ');const d=document.createElement('div');
+d.className='relative rounded-3xl p-6 bg-gradient-to-br from-white/10 to-white/5 border border-white/10 hover:border-amber-300/50 hover:-translate-y-2 transition-all duration-300 overflow-hidden';
+d.innerHTML=`<div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-400/20 to-transparent rounded-bl-full pointer-events-none"></div>
+<div class="flex justify-between items-center mb-4 relative"><span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold">Vers ${v.n} / 7</span>
+<button onclick="speakArabic('${clean}')" class="w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400 hover:text-black transition font-bold" title="Écouter">🔊</button></div>
+<div class="font-arabic text-[1.55rem] leading-[2.1] text-center mb-3 text-amber-50 relative" dir="rtl">${v.ar}</div>
+<div class="text-[11px] italic text-white/40 text-center mb-3">${v.tr}</div>
+<div class="text-sm text-white/80 leading-relaxed mb-3"><b>🇫🇷</b> ${v.fr}</div>
+<div class="text-xs px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-emerald-200 mb-3">💡 ${v.short}</div>
+<button onclick="goToLevel(${v.level})" class="w-full py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-amber-400 hover:text-black hover:border-amber-400 transition text-sm font-bold">🎮 Jouer ce vers</button>`;
+g.appendChild(d);});}
+function goToLevel(i){loadLevel(i);document.getElementById('journey').scrollIntoView({behavior:'smooth'});playTone('click');}
+function renderPath(){const p=document.getElementById('path-list');p.innerHTML='';
+LEVELS_META.forEach((m,i)=>{const done=state.completed.includes(i);const unlocked=i===0||state.completed.includes(i-1);const active=state.current===i;
+const b=document.createElement('button');b.onclick=()=>loadLevel(i);
+b.className=`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${done?'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 border-emerald-400/50':active?'bg-gradient-to-r from-amber-400/20 to-yellow-500/10 border-amber-300/50 glow-amber':unlocked?'bg-white/5 border-white/15 hover:border-white/30 hover:bg-white/10':'bg-black/30 border-white/5 opacity-50'}`;
+b.innerHTML=`<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${m.color} flex items-center justify-center text-2xl shadow-lg shrink-0">${done?'✅':unlocked?m.icon:'🔒'}</div>
+<div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="text-[10px] font-bold text-white/40">NIVEAU ${i+1}</span>${done?'<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold">TERMINÉ</span>':''}${active&&!done?'<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold animate-pulse">EN COURS</span>':''}</div>
+<div class="font-bold ${active?'text-amber-200':''}">${m.title}</div><div class="text-xs text-white/50 truncate">${m.sub} • ${m.verse}</div></div>
+<div class="text-right shrink-0"><div class="text-xs font-bold text-amber-300">+${m.xp}</div><div class="text-sm">${m.badge.split(' ')[0]}</div></div></div>`;
+p.appendChild(b);});}
+
+/* ================= LEVELS ================= */
+function loadLevel(i){clearAllTimers();const unlocked=i===0||state.completed.includes(i-1);
+if(!unlocked){toast("🔒 Termine le niveau précédent !","error");playTone('wrong');return;}
+state.current=i;save();renderPath();const m=LEVELS_META[i];
+document.getElementById('stage-content').innerHTML=`
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+<div class="flex items-center gap-4"><div class="w-16 h-16 rounded-3xl bg-gradient-to-br ${m.color} flex items-center justify-center text-3xl shadow-xl shrink-0">${m.icon}</div>
+<div><div class="text-xs font-bold tracking-widest text-amber-300">NIVEAU ${i+1}/6 • ${m.verse}</div><h3 class="text-2xl md:text-3xl font-black">${m.title}</h3><div class="text-white/60 text-sm">${m.sub} — ${m.desc}</div></div></div>
+<div class="flex gap-2 flex-wrap"><span class="px-4 py-2 rounded-full bg-amber-400/10 border border-amber-300/30 text-amber-200 text-sm font-bold">+${m.xp} XP</span><span class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm">${m.badge}</span></div>
+</div>
+<div id="lesson-view" style="animation:fadeIn .5s ease">${LESSONS[i]}
+<div class="mt-6 text-center pb-2"><button onclick="startChallenge()" class="px-8 md:px-10 py-4 rounded-full btn-gold font-black text-base md:text-lg">⚔️ JE SUIS PRÊT : LANCER LE DÉFI !</button><div class="text-xs text-white/40 mt-2">Lis bien la leçon, le défi valide le niveau.</div></div></div>
+<div id="game-box" class="hidden"></div>`;}
+function startChallenge(){playTone('click');document.getElementById('lesson-view').classList.add('hidden');const box=document.getElementById('game-box');box.classList.remove('hidden');const id=state.current;
+if(id===0)initKalamGame(box);else if(id===1)initSortGame(box);else if(id===2)initIsmGame(box);else if(id===3)initFilGame(box);else if(id===4)initTimeGame(box);else initBossGame(box);
+setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'center'}),100);}
+function retryChallenge(id){playTone('click');document.getElementById('lesson-view').classList.add('hidden');const box=document.getElementById('game-box');box.classList.remove('hidden');
+if(id===0)initKalamGame(box);else if(id===1)initSortGame(box);else if(id===2)initIsmGame(box);else if(id===3)initFilGame(box);else if(id===4)initTimeGame(box);else initBossGame(box);}
+function showResult(box,levelId,passed,score,max,msg){clearAllTimers();const meta=LEVELS_META[levelId];
+if(passed){if(!state.completed.includes(levelId))state.completed.push(levelId);
+if(!state.badges.includes(meta.badge))state.badges.push(meta.badge);
+addXP(meta.xp);save();updateHUD();renderPath();playTone('win');
+confetti({particleCount:160,spread:100,origin:{y:.6},colors:['#FFD700','#F5D67B','#10B981','#ffffff']});
+setTimeout(()=>confetti({particleCount:80,angle:60,spread:60,origin:{x:0}}),300);setTimeout(()=>confetti({particleCount:80,angle:120,spread:60,origin:{x:1}}),500);
+const isLast=levelId===5;
+box.innerHTML=`<div class="text-center py-8" style="animation:pop .4s ease"><div class="text-6xl mb-4 animate-bounce">${isLast?'👑':'🎉'}</div>
+<div class="text-2xl md:text-3xl font-black gold-text mb-2">${isLast?'VICTOIRE TOTALE !':'NIVEAU RÉUSSI !'}</div>
+<div class="text-white/70 mb-5">${msg}</div>
+<div class="flex flex-wrap gap-3 justify-center mb-6">
+<div class="px-6 py-3 rounded-2xl bg-white/5 border border-white/10"><div class="text-2xl font-black text-emerald-300">${score}/${max}</div><div class="text-xs text-white/60">Score</div></div>
+<div class="px-6 py-3 rounded-2xl bg-amber-400/10 border border-amber-300/30"><div class="text-2xl font-black text-amber-300">+${meta.xp} XP</div><div class="text-xs text-white/60">Récompense</div></div>
+<div class="px-6 py-3 rounded-2xl bg-violet-500/10 border border-violet-300/30"><div class="text-lg font-bold">${meta.badge}</div><div class="text-xs text-white/60">Badge gagné</div></div></div>
+<div class="flex flex-wrap gap-3 justify-center">${levelId<5?`<button onclick="loadLevel(${levelId+1});document.getElementById('journey').scrollIntoView({behavior:'smooth'})" class="px-8 py-3 rounded-full btn-gold font-bold">Niveau suivant ➜ ${LEVELS_META[levelId+1].title}</button>`:`<button onclick="document.getElementById('antiseche').scrollIntoView({behavior:'smooth'})" class="px-8 py-3 rounded-full btn-gold font-bold">📜 Revoir l'antisèche</button>`}
+<button onclick="loadLevel(${levelId})" class="px-6 py-3 rounded-full bg-white/10 font-bold hover:bg-white/20 transition">↺ Rejouer</button></div>
+${isLast?`<div class="mt-8 p-6 rounded-2xl bg-gradient-to-br from-yellow-400/20 to-amber-500/10 border border-yellow-300/30 max-w-2xl mx-auto"><div class="font-arabic text-2xl mb-2" dir="rtl">مُبَارَكٌ ! أَنْتَ وَارِثُ ابْنِ مَالِكٍ</div><div class="text-sm text-white/70">Tu as terminé les 7 premiers vers de l'Alfiyya : du Kalam jusqu'à صه وحيهل. Prochaine étape : الإعراب والبناء... Continue, champion !</div></div>`:''}</div>`;
+}else{playTone('wrong');
+box.innerHTML=`<div class="text-center py-8" style="animation:pop .4s ease"><div class="text-6xl mb-4">💔</div>
+<div class="text-2xl font-black text-rose-300 mb-2">ÉCHEC... MAIS ON APPREND !</div>
+<div class="text-white/70 mb-2">${msg}</div><div class="text-lg mb-6">Score : <b>${score}/${max}</b></div>
+<div class="flex flex-wrap gap-3 justify-center"><button onclick="loadLevel(${levelId})" class="px-8 py-3 rounded-full btn-gold font-bold">📚 Revoir la leçon</button>
+<button onclick="retryChallenge(${levelId})" class="px-6 py-3 rounded-full bg-white/10 font-bold hover:bg-white/20 transition">⚔️ Retenter le défi</button></div></div>`;}
+setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'center'}),100);}
+
+/* ================= GAMES ================= */
+function initKalamGame(box){let idx=0,score=0,streak=0;const data=KALAM_QUIZ;
+function render(){const q=data[idx];
+box.innerHTML=`<div class="flex justify-between items-center mb-3 text-sm"><span class="text-white/60">Question ${idx+1}/${data.length} • 🔥 Série : <b class="text-orange-300">${streak}</b></span><span class="font-bold text-amber-300">Score : ${score}</span></div>
+<div class="h-2 bg-white/10 rounded-full mb-6 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all" style="width:${idx/data.length*100}%"></div></div>
+<div class="text-center py-6 px-4 rounded-2xl bg-white/5 border border-white/10 mb-5">
+<div class="font-arabic text-4xl md:text-5xl mb-3 leading-relaxed" dir="rtl">${q.ar}</div>
+<div class="text-white/70 italic mb-2">« ${q.fr} »</div>
+<button onclick="speakArabic('${q.ar}')" class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400 hover:text-black transition font-bold">🔊 Écouter</button>
+<div class="mt-4 text-lg font-bold">Est-ce un <span class="text-amber-300">KALAM</span> (لفظ مفيد) ?</div>
+<div class="text-xs text-white/40">Test du silence : puis-je me taire après ?</div></div>
+<div class="grid grid-cols-2 gap-4"><button id="btn-yes" class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-lg hover:scale-105 transition shadow-lg">✅ OUI<br><span class="text-xs font-normal opacity-80">Kalam Mufid</span></button>
+<button id="btn-no" class="p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 font-bold text-lg hover:scale-105 transition shadow-lg">❌ NON<br><span class="text-xs font-normal opacity-80">Laysa Kalam</span></button></div>
+<div id="feedback" class="mt-4 hidden"></div>`;
+document.getElementById('btn-yes').onclick=()=>answer(true);document.getElementById('btn-no').onclick=()=>answer(false);}
+function answer(c){const q=data[idx];const good=(c===q.isKalam);const fb=document.getElementById('feedback');fb.classList.remove('hidden');
+document.getElementById('btn-yes').disabled=true;document.getElementById('btn-no').disabled=true;
+document.getElementById('btn-yes').classList.add('opacity-50');document.getElementById('btn-no').classList.add('opacity-50');
+if(good){score++;streak++;const gain=30+streak*5;playTone('correct');addXP(gain);
+fb.innerHTML=`<div class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-400/40"><div class="font-bold text-emerald-300 mb-1">✅ Excellent ! +${gain} XP</div><div class="text-sm text-white/80">${q.why}</div><button id="nx" class="mt-3 px-6 py-2 rounded-full bg-emerald-500 font-bold hover:bg-emerald-400 transition">Suivant ➜</button></div>`;}
+else{streak=0;playTone('wrong');
+fb.innerHTML=`<div class="p-4 rounded-xl bg-rose-500/20 border border-rose-400/40"><div class="font-bold text-rose-300 mb-1">❌ Raté... Retiens bien :</div><div class="text-sm text-white/80">${q.why}</div><button id="nx" class="mt-3 px-6 py-2 rounded-full bg-white/20 font-bold hover:bg-white/30 transition">Suivant ➜</button></div>`;}
+document.getElementById('nx').onclick=()=>{idx++;if(idx<data.length)render();else showResult(box,0,score>=6,score,data.length,score>=6?"Tu as validé le concept de Kalam, mashAllah !":"Il faut 6/8. Retiens : Kalam = son + sens complet (silence possible).");};}
+render();}
+
+function initSortGame(box){let words=[...SORT_WORDS].sort(()=>Math.random()-.5);let selected=null,attempts=0;
+function render(){box.innerHTML=`<div class="text-center mb-4"><div class="font-bold text-lg">Classe les 12 mots dans les 3 boîtes !</div><div class="text-sm text-white/60">Glisse-dépose OU clique un mot puis une boîte • <b id="placedCount" class="text-amber-300">0</b>/12 placés</div></div>
+<div id="pool" class="flex flex-wrap gap-2 justify-center p-4 rounded-2xl bg-white/5 border border-dashed border-white/20 min-h-[90px] mb-4"></div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+<div data-type="ism" class="drop-zone min-h-[170px] rounded-2xl p-3 bg-emerald-500/10 border-2 border-emerald-400/40"><div class="text-center font-bold text-emerald-300 mb-2">📘 ISM<br><span class="text-xs font-normal">Nom • اسم</span></div><div class="zone-words flex flex-wrap gap-2 justify-center"></div></div>
+<div data-type="fil" class="drop-zone min-h-[170px] rounded-2xl p-3 bg-amber-500/10 border-2 border-amber-400/40"><div class="text-center font-bold text-amber-300 mb-2">⚡ FI'L<br><span class="text-xs font-normal">Verbe • فعل</span></div><div class="zone-words flex flex-wrap gap-2 justify-center"></div></div>
+<div data-type="harf" class="drop-zone min-h-[170px] rounded-2xl p-3 bg-violet-500/10 border-2 border-violet-400/40"><div class="text-center font-bold text-violet-300 mb-2">🔗 HARF<br><span class="text-xs font-normal">Particule • حرف</span></div><div class="zone-words flex flex-wrap gap-2 justify-center"></div></div></div>
+<div class="flex gap-3 justify-center flex-wrap"><button id="checkBtn" class="px-8 py-3 rounded-full btn-gold font-bold">Vérifier ✨</button><button id="resetBtn" class="px-6 py-3 rounded-full bg-white/10 font-bold hover:bg-white/20 transition">↺ Recommencer</button></div>
+<div id="sortFb" class="mt-4 text-center"></div>`;
+const pool=document.getElementById('pool');
+words.forEach(w=>{const el=document.createElement('div');el.className='word-pill px-4 py-2 rounded-full bg-white/10 border border-white/20 cursor-pointer hover:bg-white/20 select-none';el.draggable=true;el.dataset.type=w.type;
+el.innerHTML=`<span class="font-arabic text-lg" dir="rtl">${w.ar}</span> <span class="text-xs text-white/60">(${w.fr})</span>`;
+el.addEventListener('dragstart',()=>{el.classList.add('dragging');});el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+el.addEventListener('click',()=>{document.querySelectorAll('.word-pill').forEach(p=>p.classList.remove('ring-2','ring-yellow-300'));if(selected===el){selected=null;}else{selected=el;el.classList.add('ring-2','ring-yellow-300');playTone('click');}});
+pool.appendChild(el);});
+document.querySelectorAll('.drop-zone').forEach(z=>{z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('bg-white/10');});z.addEventListener('dragleave',()=>z.classList.remove('bg-white/10'));
+z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('bg-white/10');const d=document.querySelector('.dragging');if(d){z.querySelector('.zone-words').appendChild(d);d.classList.remove('dragging');playTone('click');upd();}});
+z.addEventListener('click',()=>{if(selected){z.querySelector('.zone-words').appendChild(selected);selected.classList.remove('ring-2','ring-yellow-300');selected=null;playTone('click');upd();}});});
+pool.addEventListener('dragover',e=>e.preventDefault());
+pool.addEventListener('drop',e=>{e.preventDefault();const d=document.querySelector('.dragging');if(d){pool.appendChild(d);d.classList.remove('dragging');upd();}});
+pool.addEventListener('click',()=>{if(selected){pool.appendChild(selected);selected.classList.remove('ring-2','ring-yellow-300');selected=null;upd();}});
+document.getElementById('checkBtn').onclick=check;document.getElementById('resetBtn').onclick=()=>initSortGame(box);}
+function upd(){const n=document.querySelectorAll('.zone-words .word-pill').length;const e=document.getElementById('placedCount');if(e)e.textContent=n;}
+function check(){attempts++;let correct=0;const total=12;
+document.querySelectorAll('.drop-zone').forEach(z=>{const zt=z.dataset.type;z.querySelectorAll('.word-pill').forEach(p=>{if(p.dataset.type===zt){p.classList.remove('bg-white/10','bg-rose-500/30');p.classList.add('bg-emerald-500/30');correct++;}else{p.classList.remove('bg-emerald-500/30','bg-white/10');p.classList.add('bg-rose-500/30');}});});
+const left=document.querySelectorAll('#pool .word-pill').length;const fb=document.getElementById('sortFb');
+if(left>0){fb.innerHTML=`<div class="text-amber-300 font-bold">⚠️ Place tous les mots ! Il en reste ${left}.</div>`;playTone('wrong');return;}
+if(correct===total){playTone('correct');addXP(100);showResult(box,1,true,correct,total,"Parfait ! Tu maîtrises les 3 piliers !");}
+else{playTone('wrong');if(attempts>=3&&correct>=9){showResult(box,1,true,correct,total,"Bien ! Tu passes avec quelques erreurs.");}
+else fb.innerHTML=`<div class="p-4 rounded-xl ${attempts>=3?'bg-rose-500/20 border border-rose-400/40':'bg-amber-500/20 border border-amber-400/40'}"><b>${correct}/12 correct.</b> Les rouges sont mal placés. ${attempts>=3?"💡 Solution : <b>في هل لم من</b>=Harf • <b>الـ/ـٌ</b>=Ism • le reste qui se conjugue=Fi'l":"Corrige et revérifie ! Essai "+attempts+"/3"}</div>`;}}
+render();}
+
+const ISM_OPTS=["الجرّ — Jarr<br><span class='text-xs opacity-70'>kasra / حرف جرّ / مضاف إليه</span>","التَّنْوِين — Tanwin<br><span class='text-xs opacity-70'>ـٌ ـً ـٍ</span>","النِّدَا — Nida<br><span class='text-xs opacity-70'>appel avec يا</span>","أَلْ — Al-<br><span class='text-xs opacity-70'>ال التعريف</span>","المُسْنَد — Musnad<br><span class='text-xs opacity-70'>sujet, on parle de lui</span>"];
+function initIsmGame(box){let idx=0,score=0;
+function render(){const q=ISM_QUIZ[idx];
+box.innerHTML=`<div class="flex justify-between text-sm mb-2"><span class="text-white/60">Énigme ${idx+1}/${ISM_QUIZ.length}</span><span class="font-bold text-emerald-300">Score ${score}</span></div>
+<div class="h-2 bg-white/10 rounded-full mb-4 overflow-hidden"><div class="h-full bg-emerald-400 transition-all" style="width:${idx/ISM_QUIZ.length*100}%"></div></div>
+<div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-center mb-4">
+<div class="text-xs uppercase tracking-widest text-emerald-300 mb-2">🔍 Détective du Ism</div>
+<div class="font-arabic text-3xl md:text-4xl mb-2" dir="rtl">${q.sent}</div>
+<div class="text-white/60 italic text-sm mb-3">${q.tr}</div>
+<div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-arabic text-xl" dir="rtl">${q.target}</div>
+<div class="mt-3 font-bold">${q.q}</div></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="opts"></div><div id="fb" class="mt-4 hidden"></div>`;
+const od=document.getElementById('opts');ISM_OPTS.forEach((lab,i)=>{const b=document.createElement('button');b.className='p-3 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 hover:border-emerald-300/50 transition text-sm text-left';b.innerHTML=lab;b.onclick=()=>answer(i);od.appendChild(b);});}
+function answer(i){const q=ISM_QUIZ[idx];const good=(i===q.correct);const fb=document.getElementById('fb');fb.classList.remove('hidden');
+document.querySelectorAll('#opts button').forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add('bg-emerald-500/30','border-emerald-400');else if(j===i)b.classList.add('bg-rose-500/30','border-rose-400');else b.classList.add('opacity-50');});
+if(good){score++;playTone('correct');addXP(40);fb.innerHTML=`<div class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-sm"><b class="text-emerald-300">✅ Bravo ! +40 XP</b><br>${q.explain}<br><button id="nx" class="mt-3 px-6 py-2 rounded-full bg-emerald-500 font-bold">Suivant ➜</button></div>`;}
+else{playTone('wrong');fb.innerHTML=`<div class="p-4 rounded-xl bg-rose-500/20 border border-rose-400/40 text-sm"><b class="text-rose-300">❌ Non, la bonne réponse est en vert.</b><br>${q.explain}<br><button id="nx" class="mt-3 px-6 py-2 rounded-full bg-white/20 font-bold">Suivant ➜</button></div>`;}
+document.getElementById('nx').onclick=()=>{idx++;if(idx<ISM_QUIZ.length)render();else showResult(box,2,score>=4,score,ISM_QUIZ.length,score>=4?"Tu es un vrai détective du Nom !":"Il faut 4/6. Revois : Jarr, Tanwin, Nida, Al, Musnad !");};}
+render();}
+const FIL_OPTS=["تَاء فَعَلْتَ<br><span class='text-xs opacity-70'>تُ تَ تِ — je / tu</span>","تَاء أَتَتْ<br><span class='text-xs opacity-70'>تْ silencieuse — elle</span>","يَاء افْعَلِي<br><span class='text-xs opacity-70'>ي — tu (fille)</span>","نُون أَقْبِلَنَّ<br><span class='text-xs opacity-70'>نَّ — vraiment !</span>"];
+function initFilGame(box){let idx=0,score=0;
+function render(){const q=FIL_QUIZ[idx];
+box.innerHTML=`<div class="flex justify-between text-sm mb-2"><span class="text-white/60">Énigme ${idx+1}/${FIL_QUIZ.length}</span><span class="font-bold text-amber-300">Score ${score}</span></div>
+<div class="h-2 bg-white/10 rounded-full mb-4 overflow-hidden"><div class="h-full bg-amber-400 transition-all" style="width:${idx/FIL_QUIZ.length*100}%"></div></div>
+<div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-center mb-4">
+<div class="text-xs uppercase tracking-widest text-amber-300 mb-2">⚡ Chasseur de Fi'l</div>
+<div class="font-arabic text-3xl md:text-4xl mb-2" dir="rtl">${q.sent}</div>
+<div class="text-white/60 italic text-sm mb-3">${q.tr}</div>
+<div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-arabic text-xl" dir="rtl">${q.target}</div>
+<div class="mt-3 font-bold">${q.q}</div></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="opts"></div><div id="fb" class="mt-4 hidden"></div>`;
+const od=document.getElementById('opts');FIL_OPTS.forEach((lab,i)=>{const b=document.createElement('button');b.className='p-3 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 hover:border-amber-300/50 transition text-sm text-left';b.innerHTML=lab;b.onclick=()=>answer(i);od.appendChild(b);});}
+function answer(i){const q=FIL_QUIZ[idx];const good=(i===q.correct);const fb=document.getElementById('fb');fb.classList.remove('hidden');
+document.querySelectorAll('#opts button').forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add('bg-emerald-500/30','border-emerald-400');else if(j===i)b.classList.add('bg-rose-500/30','border-rose-400');else b.classList.add('opacity-50');});
+if(good){score++;playTone('correct');addXP(40);fb.innerHTML=`<div class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-sm"><b class="text-emerald-300">✅ Verbe capturé ! +40 XP</b><br>${q.explain}<br><button id="nx" class="mt-3 px-6 py-2 rounded-full bg-emerald-500 font-bold">Suivant ➜</button></div>`;}
+else{playTone('wrong');fb.innerHTML=`<div class="p-4 rounded-xl bg-rose-500/20 border border-rose-400/40 text-sm"><b class="text-rose-300">❌ Il s'est échappé ! Bonne réponse en vert.</b><br>${q.explain}<br><button id="nx" class="mt-3 px-6 py-2 rounded-full bg-white/20 font-bold">Suivant ➜</button></div>`;}
+document.getElementById('nx').onclick=()=>{idx++;if(idx<FIL_QUIZ.length)render();else showResult(box,3,score>=4,score,FIL_QUIZ.length,score>=4?"Tu flaires les verbes à 1km !":"Il faut 4/6. Revois les 4 : Tâ, Tâ, Yâ, Nûn !");};}
+render();}
+
+function initTimeGame(box){let order=[...TIME_VERBS].sort(()=>Math.random()-.5).slice(0,10);let idx=0,score=0,timeLeft=90;clearAllTimers();
+currentTimer=setInterval(()=>{timeLeft--;const el=document.getElementById('timeBar');if(el){el.style.width=(timeLeft/90*100)+'%';document.getElementById('timeTxt').textContent=timeLeft+'s';if(timeLeft<=15)el.className='h-full bg-gradient-to-r from-rose-500 to-red-500 transition-all';}if(timeLeft<=0){clearAllTimers();finish(true);}},1000);
+function render(){const v=order[idx];
+box.innerHTML=`<div class="flex justify-between items-center mb-2 text-sm"><span>⏳ <span id="timeTxt" class="font-bold text-amber-300">${timeLeft}s</span> • Verbe ${idx+1}/${order.length}</span><span class="font-bold text-amber-300">Score ${score}</span></div>
+<div class="h-2 bg-white/10 rounded-full mb-4 overflow-hidden"><div id="timeBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all" style="width:${timeLeft/90*100}%"></div></div>
+<div class="text-center p-6 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 mb-4">
+<div class="font-arabic text-5xl md:text-6xl mb-2" dir="rtl">${v.ar}</div><div class="text-white/60 italic">${v.tr}</div>
+<div class="mt-4 flex flex-wrap gap-2 justify-center">
+<button onclick="speakArabic('${v.ar}')" class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 font-bold">🔊 Écouter</button>
+<button id="tTa" class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400/30 border border-white/10">🧪 Tester تُ / تْ ?</button>
+<button id="tLam" class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-sky-400/30 border border-white/10">🧪 Tester لَمْ ?</button>
+<button id="tNun" class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-rose-400/30 border border-white/10">🧪 Tester نَّ ?</button></div>
+<div id="testRes" class="mt-2 text-sm min-h-[24px] text-white/80"></div></div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<button data-t="madi" class="timeBtn p-4 rounded-xl bg-gradient-to-br from-stone-500 to-stone-700 font-bold hover:scale-105 transition">🏛️ MADI<br><span class="text-xs font-normal">Passé • ماضي</span></button>
+<button data-t="mudari" class="timeBtn p-4 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 font-bold hover:scale-105 transition">🔄 MUDARI'<br><span class="text-xs font-normal">Présent • مضارع</span></button>
+<button data-t="amr" class="timeBtn p-4 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 font-bold hover:scale-105 transition">📢 AMR<br><span class="text-xs font-normal">Ordre • أمر</span></button>
+<button data-t="ismfil" class="timeBtn p-4 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 font-bold hover:scale-105 transition">🎭 ISM FI'L<br><span class="text-xs font-normal">Faux ordre • صه</span></button></div>
+<div id="fb" class="mt-4 hidden"></div>`;
+document.getElementById('tTa').onclick=()=>{document.getElementById('testRes').innerHTML=v.accepts.ta?"✅ Accepte تُ / تْ → indice <b>MADI</b>":"❌ Refuse تُ / تْ";playTone('click');};
+document.getElementById('tLam').onclick=()=>{document.getElementById('testRes').innerHTML=v.accepts.lam?"✅ Accepte لَمْ → c'est <b>MUDARI'</b> !":"❌ Refuse لَمْ";playTone('click');};
+document.getElementById('tNun').onclick=()=>{document.getElementById('testRes').innerHTML=v.accepts.nun?"✅ Accepte نَّ + ordre → <b>AMR vrai</b>":"❌ Refuse نَّ"+(v.type==='ismfil'?" mais sens d'ordre → <b>ISM FI'L !</b>":"");playTone('click');};
+document.querySelectorAll('.timeBtn').forEach(b=>b.onclick=()=>answer(b.dataset.t));}
+function answer(c){const v=order[idx];const good=(c===v.type);const fb=document.getElementById('fb');fb.classList.remove('hidden');
+document.querySelectorAll('.timeBtn').forEach(b=>{b.disabled=true;b.classList.add('opacity-50');if(b.dataset.t===v.type)b.classList.add('ring-4','ring-emerald-300','opacity-100');else if(b.dataset.t===c)b.classList.add('ring-4','ring-rose-400');});
+const fr={madi:"MADI (passé)",mudari:"MUDARI' (présent)",amr:"AMR (ordre)",ismfil:"ISM FI'L (faux ordre, vrai nom !)"};
+if(good){score++;playTone('correct');addXP(40);fb.innerHTML=`<div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-sm"><b class="text-emerald-300">✅ ${fr[v.type]} ! +40 XP</b><br>💡 ${v.hint}<br><button id="nx" class="mt-2 px-6 py-2 rounded-full bg-emerald-500 font-bold">Suivant ➜</button></div>`;}
+else{playTone('wrong');fb.innerHTML=`<div class="p-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-sm"><b class="text-rose-300">❌ C'était : ${fr[v.type]}</b><br>💡 ${v.hint}<br><button id="nx" class="mt-2 px-6 py-2 rounded-full bg-white/20 font-bold">Suivant ➜</button></div>`;}
+document.getElementById('nx').onclick=()=>{idx++;if(idx<order.length)render();else finish(false);};}
+function finish(to){clearAllTimers();if(to)toast("⏰ Temps écoulé !","error");showResult(box,4,score>=7,score,order.length,score>=7?"Maître du Temps validé, respect !":"Il faut 7/10. Utilise les boutons tests 🧪 (تُ ? لَمْ ? نَّ ?) !");}
+render();}
+
+function initBossGame(box){let idx=0,score=0,hearts=3,qTime=20;
+function render(){if(idx>=BOSS_QUIZ.length){finish();return;}qTime=20;const q=BOSS_QUIZ[idx];
+box.innerHTML=`<div class="flex justify-between items-center mb-2 text-sm flex-wrap gap-2"><span>👑 Boss ${idx+1}/${BOSS_QUIZ.length}</span><span class="text-lg">${'❤️'.repeat(hearts)}${'🖤'.repeat(3-hearts)}</span><span class="font-bold">⏱️ <span id="qTimer" class="text-amber-300">20</span>s • Score ${score}</span></div>
+<div class="h-2 bg-white/10 rounded-full mb-4 overflow-hidden"><div id="qBar" class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all" style="width:100%"></div></div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-yellow-500/10 to-amber-500/5 border border-yellow-300/20 mb-4">
+<div class="font-bold text-base md:text-lg mb-2">${q.q}</div>
+${q.ar?`<div class="font-arabic text-2xl md:text-3xl text-center my-3 text-yellow-200" dir="rtl">${q.ar}</div>`:''}</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="opts"></div><div id="fb" class="mt-4 hidden"></div>`;
+const od=document.getElementById('opts');q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='p-3 rounded-xl bg-white/5 border border-white/15 hover:bg-yellow-400/10 hover:border-yellow-300/50 transition text-sm text-left';b.innerHTML=`<span class="inline-block w-6 h-6 rounded-full bg-white/10 text-center mr-2 text-xs leading-6 font-bold">${['A','B','C','D'][i]}</span>${o}`;b.onclick=()=>answer(i);od.appendChild(b);});
+clearInterval(window._bossTimer);
+window._bossTimer=setInterval(()=>{qTime--;const t=document.getElementById('qTimer'),bar=document.getElementById('qBar');if(t)t.textContent=qTime;if(bar)bar.style.width=(qTime/20*100)+'%';if(qTime<=0){clearInterval(window._bossTimer);answer(-1);}},1000);}
+function answer(i){clearInterval(window._bossTimer);const q=BOSS_QUIZ[idx];const good=(i===q.correct);const fb=document.getElementById('fb');fb.classList.remove('hidden');
+document.querySelectorAll('#opts button').forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add('bg-emerald-500/30','border-emerald-400');else if(j===i)b.classList.add('bg-rose-500/30','border-rose-400');else b.classList.add('opacity-60');});
+if(good){score++;playTone('correct');addXP(50);fb.innerHTML=`<div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-sm">✅ <b>+50 XP</b> — ${q.explain}<br><button id="nx" class="mt-2 px-6 py-2 rounded-full bg-emerald-500 font-bold">Suivant ➜</button></div>`;}
+else{hearts--;playTone('wrong');fb.innerHTML=`<div class="p-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-sm">${i===-1?"⏰ <b>Temps écoulé !</b>":"❌ <b>Mauvaise réponse !</b>"} Tu perds un ❤️.<br>${q.explain}<br><button id="nx" class="mt-2 px-6 py-2 rounded-full bg-white/20 font-bold">Suivant ➜</button></div>`;}
+document.getElementById('nx').onclick=()=>{idx++;if(hearts<=0){clearInterval(window._bossTimer);showResult(box,5,false,score,BOSS_QUIZ.length,"Tu as perdu tous tes cœurs... Ibn Malik te défie à nouveau ! Relis l'antisèche.");}else if(idx>=BOSS_QUIZ.length)finish();else render();};}
+function finish(){clearInterval(window._bossTimer);const passed=score>=8&&hearts>0;if(passed){confetti({particleCount:250,spread:130,origin:{y:.6}});setTimeout(()=>confetti({particleCount:150,spread:100}),700);}showResult(box,5,passed,score,BOSS_QUIZ.length,passed?"LÉGENDAIRE ! Tu es l'Héritier d'Ibn Malik 👑":"Il faut 8/12 pour vaincre le Boss. Revois l'antisèche 📜 et reviens plus fort !");}
+render();}
+
+/* ================= LABO / DOJO / GLOSS ================= */
+function renderLabo(){const g=document.getElementById('labo-grid');g.innerHTML='';
+LABO_DATA.forEach((w,i)=>{const b=document.createElement('button');b.className='px-3 py-3 rounded-2xl bg-white/5 border border-white/10 hover:border-amber-300/50 hover:bg-white/10 transition text-center';b.innerHTML=`<div class="font-arabic text-lg md:text-xl" dir="rtl">${w.ar}</div><div class="text-[11px] text-white/50">${w.fr}</div>`;b.onclick=()=>showLabo(i);g.appendChild(b);});
+showLabo(0);}
+function showLabo(i){const w=LABO_DATA[i];
+document.querySelectorAll('#labo-grid button').forEach((b,j)=>{b.classList.toggle('ring-2',i===j);b.classList.toggle('ring-amber-300',i===j);b.classList.toggle('bg-amber-400/10',i===j);});
+const cm={emerald:'from-emerald-500/20 to-teal-500/10 border-emerald-400/30 text-emerald-200',amber:'from-amber-500/20 to-orange-500/10 border-amber-400/30 text-amber-200',sky:'from-sky-500/20 to-blue-500/10 border-sky-400/30 text-sky-200',violet:'from-violet-500/20 to-purple-500/10 border-violet-400/30 text-violet-200',rose:'from-rose-500/20 to-pink-500/10 border-rose-400/30 text-rose-200'};
+document.getElementById('labo-detail').innerHTML=`<div class="rounded-3xl p-6 bg-gradient-to-br ${cm[w.color]} border" style="animation:fadeIn .4s ease">
+<div class="flex justify-between items-center mb-4 flex-wrap gap-2"><span class="px-3 py-1 rounded-full bg-black/30 text-xs font-bold tracking-widest">${w.type}</span><button onclick="speakArabic('${w.ar}')" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">🔊 Écouter</button></div>
+<div class="text-center mb-4"><div class="font-arabic text-5xl mb-1" dir="rtl">${w.ar}</div><div class="italic text-white/70 text-sm">${w.tr} — « ${w.fr} »</div></div>
+<div class="space-y-3 text-sm">
+<div class="p-3 rounded-xl bg-black/25"><b>🔑 Signe détecté :</b> ${w.signe}</div>
+<div class="p-3 rounded-xl bg-black/25"><b>🧪 Preuve :</b> ${w.preuve}</div>
+<div class="p-3 rounded-xl bg-black/25"><b>📖 Dans une phrase :</b> <span class="font-arabic text-lg" dir="rtl">${w.phrase}</span><br><span class="italic text-white/60 text-xs">${w.phraseFr}</span></div>
+<div class="p-3 rounded-xl bg-amber-400/10 border border-amber-300/20"><b>💡 Astuce :</b> ${w.astuce}</div></div></div>`;
+playTone('click');}
+function renderDojo(){const s=document.getElementById('dojo-select');s.innerHTML='';VERSES.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`Vers ${v.n} : ${v.short}`;s.appendChild(o);});s.onchange=renderDojoWords;renderDojoWords();}
+function renderDojoWords(){const v=VERSES[document.getElementById('dojo-select').value];const c=document.getElementById('dojo-words');c.innerHTML='';
+v.ar.replace(/\*/g,' ★ ').split(/\s+/).filter(Boolean).forEach(w=>{if(w==='★'){const br=document.createElement('div');br.className='w-full';c.appendChild(br);return;}
+const b=document.createElement('button');b.className='dojo-word px-4 py-3 rounded-xl bg-white/10 border border-white/15 font-arabic text-2xl hover:bg-amber-400/20 hover:border-amber-300/50 transition';b.textContent=w;b.dir='rtl';b.dataset.word=w;
+b.onclick=()=>{b.classList.toggle('hidden-word');if(b.classList.contains('hidden-word')){b.textContent='❓';}else{b.textContent=b.dataset.word;}playTone('click');updDojo();};c.appendChild(b);});
+updDojo();document.getElementById('dojo-translation').textContent='🇫🇷 '+v.fr;}
+function updDojo(){const t=document.querySelectorAll('.dojo-word').length,h=document.querySelectorAll('.dojo-word.hidden-word').length;document.getElementById('dojo-count').textContent=`${h}/${t} cachés`;}
+function dojoHideRandom(){const vis=[...document.querySelectorAll('.dojo-word:not(.hidden-word)')];if(vis.length)vis[Math.floor(Math.random()*vis.length)].click();}
+function dojoHideAll(){document.querySelectorAll('.dojo-word:not(.hidden-word)').forEach(b=>b.click());}
+function dojoShowAll(){document.querySelectorAll('.dojo-word.hidden-word').forEach(b=>b.click());}
+function renderGlossary(f=''){const l=document.getElementById('glo-list');l.innerHTML='';const fl=f.toLowerCase();
+GLOSSARY.filter(g=>g.t.toLowerCase().includes(fl)||g.d.toLowerCase().includes(fl)).forEach(g=>{const d=document.createElement('div');d.className='p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-amber-300/40 transition';d.innerHTML=`<div class="font-bold text-amber-200 mb-1">${g.t}</div><div class="text-sm text-white/70">${g.d}</div>`;l.appendChild(d);});
+if(!l.children.length)l.innerHTML='<div class="col-span-2 text-center text-white/40 py-6">Aucun résultat... Essaie : madi, tanwin, harf</div>';}
+
+/* ================= INIT ================= */
+function initFloatLetters(){const c=document.getElementById('float-letters');const letters=['ا','ب','ت','ن','ي','م','ك','ل','ه','و','ع','ق','ص','ض'];
+for(let i=0;i<22;i++){const s=document.createElement('span');s.className='floating-letter';s.textContent=letters[Math.floor(Math.random()*letters.length)];
+s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.fontSize=(30+Math.random()*80)+'px';s.style.animationDelay=(Math.random()*6)+'s';c.appendChild(s);}}
+window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;document.getElementById('scroll-progress').style.width=p+'%';
+document.getElementById('topBtn').classList.toggle('hidden',h.scrollTop<600);});
+window.addEventListener('load',()=>{
+load();updateHUD();renderVerses();renderPath();loadLevel(state.current||0);renderLabo();renderDojo();renderGlossary('');initFloatLetters();
+setTimeout(()=>{const p=document.getElementById('preloader');p.style.opacity='0';p.style.visibility='hidden';},900);
+if(!localStorage.getItem('alfiyya_seen')){setTimeout(()=>{document.getElementById('onboarding').style.display='flex';},1300);}
+try{if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);
+gsap.from("#hero > div > div:first-child",{y:50,opacity:0,duration:1,ease:"power3.out",delay:1});
+gsap.from("#hero > div > div:last-child",{y:50,opacity:0,duration:1,ease:"power3.out",delay:1.2});}}catch(e){}
+});
+</script>
+</body>
+</html>
